@@ -88,7 +88,7 @@ function readStyle(el, vw, vh) {
 // Payment provider overlays (Cashfree checkout) must stay untouched: no glass / blur on top of the payment screen
 function isPaymentOverlay(el) {
   try {
-    if (el.closest('[id*="cashfree" i],[class*="cashfree" i]')) return true;
+    if (el.closest('[id*="cashfree" i],[class*="cashfree" i],[data-vg-skip]')) return true;
     return !!el.querySelector('iframe[src*="cashfree" i]');
   } catch (e) {
     return false;
@@ -215,4 +215,5 @@ export function initGlassTheme() {
     }, 300);
   });
                       }
-                                                                       
+
+  
