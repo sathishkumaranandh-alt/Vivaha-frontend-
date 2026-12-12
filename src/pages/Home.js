@@ -4,7 +4,7 @@ import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
 import {
   PremiumHeader, PremiumBanners, PremiumBrowse, PremiumNewToday, PremiumRecommended, PremiumMatches,
-  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumMobileNav,
+  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice,
 } from "../components/HomePremium";
 import { apiFetch } from "../utils/api";
 import { toast } from "../utils/toast";
@@ -217,15 +217,14 @@ function Home() {
       />
       <PremiumBanners isLoggedIn={!!currentUser} heroImage={pickHeroImage(settings.home_hero_image)} gender={searchGender} />
       <PremiumBrowse communities={communities} settings={settings} gender={searchGender} />
-      <PremiumNewToday profiles={featured} />
       <PremiumRecommended profiles={recommendations} />
       <PremiumMatches profiles={matches} onLike={handleLike} busy={busy} isLoggedIn={!!currentUser} gender={searchGender} />
+      <PremiumNewToday profiles={featured} />
       <PremiumWhy />
       <PremiumStories stories={stories} />
       <PremiumSteps />
       <PremiumCta isLoggedIn={!!currentUser} />
       <PremiumFloatNotice settings={settings} />
-      <PremiumMobileNav currentUser={!!currentUser} />
     </div>
   );
 }
