@@ -98,6 +98,12 @@ function Home() {
     }
   };
 
+  // lets HomePremium's CSS restyle the site nav + footer on the Home page only
+  useEffect(() => {
+    document.documentElement.classList.add("hv-page");
+    return () => document.documentElement.classList.remove("hv-page");
+  }, []);
+
   useEffect(() => {
     const handler = () => setSettings(getCachedSettings());
     window.addEventListener("theme-refresh", handler);
@@ -234,3 +240,4 @@ function Home() {
 }
 
 export default Home;
+  
