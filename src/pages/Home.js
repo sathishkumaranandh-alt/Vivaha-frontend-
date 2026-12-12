@@ -200,6 +200,7 @@ function Home() {
   return (
     <div
       className="hv"
+      data-vg-skip="1"
       style={{
         minHeight: "100vh",
         width: "100%",
