@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
 import {
-  PremiumHeader, PremiumBanners, PremiumBrowse, PremiumNewToday, PremiumRecommended, PremiumMatches,
+  PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumNewToday, PremiumRecommended, PremiumMatches,
   PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice,
 } from "../components/HomePremium";
 import { apiFetch } from "../utils/api";
@@ -32,7 +32,8 @@ function getCachedSettings() {
   }
 }
 
-// Fixed palette: Home always looks the same (green + yellow), whatever the Admin Site Theme is.
+// Fixed palette: Home always looks the same (Deltawedds Elite green + gold),
+// whatever the Admin Site Theme is.
 const HOME_FIXED_VARS = {
   "--vg-text": "#12301F",
   "--vg-text-rgb": "18,48,31",
@@ -225,6 +226,7 @@ function Home() {
         setHeroSearch={setHeroSearch}
         onSearch={handleHeroSearch}
       />
+      <PremiumStats />
       <PremiumBanners isLoggedIn={!!currentUser} gender={searchGender} />
       <PremiumBrowse communities={communities} settings={settings} gender={searchGender} />
       <PremiumRecommended profiles={recommendations} />
@@ -240,4 +242,3 @@ function Home() {
 }
 
 export default Home;
-  
