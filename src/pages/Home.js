@@ -111,6 +111,24 @@ function Home() {
     return () => window.removeEventListener("theme-refresh", handler);
   }, []);
 
+  // pick up admin changes when the visitor returns to this tab
+  useEffect(() => {
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const r = await apiFetch(`/settings?t=${Date.now()}`);
+        if (r.ok) {
+          const d = await r.json();
+          const merged = { ...DEFAULTS, ...(d.settings || {}) };
+          setSettings(merged);
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(merged)); } catch {}
+        }
+      } catch {}
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, []);
+
   useEffect(() => {
     async function load() {
       try {
@@ -139,7 +157,7 @@ function Home() {
         // allSettled: one slow/failed request must not stop the others from showing
         const settle = (r) => (r.status === "fulfilled" ? r.value : null);
         const [settingsRes, featuredRes, storiesRes] = (await Promise.allSettled([
-          apiFetch(`/settings`),
+          apiFetch(`/settings?t=${Date.now()}`),
           apiFetch(`/profile/search`),
           apiFetch(`/success-stories`),
         ])).map(settle);
@@ -226,7 +244,7 @@ function Home() {
         setHeroSearch={setHeroSearch}
         onSearch={handleHeroSearch}
       />
-      <PremiumStats />
+      {settings.home_show_stats !== "false" && <PremiumStats />}
       <PremiumBanners isLoggedIn={!!currentUser} gender={searchGender} />
       <PremiumBrowse communities={communities} settings={settings} gender={searchGender} />
       <PremiumRecommended profiles={recommendations} />
