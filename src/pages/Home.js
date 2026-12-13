@@ -4,7 +4,7 @@ import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
 import {
   PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumNewToday, PremiumRecommended, PremiumMatches,
-  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice,
+  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar,
 } from "../components/HomePremium";
 import { apiFetch } from "../utils/api";
 import { toast } from "../utils/toast";
@@ -35,23 +35,23 @@ function getCachedSettings() {
 // Fixed palette: Home always looks the same (Deltawedds Elite green + gold),
 // whatever the Admin Site Theme is.
 const HOME_FIXED_VARS = {
-  "--vg-text": "#12301F",
-  "--vg-text-rgb": "18,48,31",
-  "--vg-muted": "#5B6B5F",
-  "--vg-accent": "#12803A",
-  "--vg-accent-rgb": "18,128,58",
-  "--vg-accent-hover": "#0E6B2F",
-  "--vg-accent-dark": "#0A4D22",
-  "--vg-accent-soft": "#E3F4E6",
+  "--vg-text": "#14201A",
+  "--vg-text-rgb": "20,32,26",
+  "--vg-muted": "#6B756F",
+  "--vg-accent": "#0E7A38",
+  "--vg-accent-rgb": "14,122,56",
+  "--vg-accent-hover": "#0A5C28",
+  "--vg-accent-dark": "#0A5C28",
+  "--vg-accent-soft": "#EAF5EC",
   "--vg-gold": "#B8862B",
   "--vg-brand": "linear-gradient(135deg,#14903F,#0A5C28)",
   "--vg-glass": "#ffffff",
   "--vg-glass-in": "#ffffff",
-  "--vg-soft": "#F3F8E8",
+  "--vg-soft": "#F3F6F3",
   "--vg-pop": "#ffffff",
-  "--vg-border": "#DCE7D3",
-  "--vg-bg-base": "#F6F8EC",
-  "--vg-placeholder": "#8A978D",
+  "--vg-border": "#E4E9E5",
+  "--vg-bg-base": "#FFFFFF",
+  "--vg-placeholder": "#8A938C",
 };
 
 function Home() {
@@ -213,9 +213,9 @@ function Home() {
         width: "100%",
         boxSizing: "border-box",
         fontFamily: "'Inter', sans-serif",
-        color: "#12301F",
+        color: "#14201A",
         backgroundColor: "transparent",
-        backgroundImage: "linear-gradient(180deg, #F6F8EC, #FBF8EC)",
+        backgroundImage: "linear-gradient(#ffffff, #ffffff)",
         ...HOME_FIXED_VARS,
       }}
     >
@@ -237,8 +237,10 @@ function Home() {
       <PremiumSteps />
       <PremiumCta isLoggedIn={!!currentUser} name={brand.name} />
       <PremiumFloatNotice settings={settings} />
+      <PremiumTabBar isLoggedIn={!!currentUser} />
     </div>
   );
 }
 
 export default Home;
+                
