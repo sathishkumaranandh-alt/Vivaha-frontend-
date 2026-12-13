@@ -42,7 +42,7 @@ const HOME_FIXED_VARS = {
   "--vg-accent-rgb": "14,122,56",
   "--vg-accent-hover": "#0A5C28",
   "--vg-accent-dark": "#0A5C28",
-  "--vg-accent-soft": "#EAF5EC",
+  "--vg-accent-soft": "#F3F4F3",
   "--vg-gold": "#B8862B",
   "--vg-brand": "linear-gradient(135deg,#14903F,#0A5C28)",
   "--vg-glass": "#ffffff",
@@ -243,4 +243,4 @@ function Home() {
 }
 
 export default Home;
-                
+    
