@@ -47,9 +47,9 @@ const HOME_FIXED_VARS = {
   "--vg-brand": "linear-gradient(135deg,#14903F,#0A5C28)",
   "--vg-glass": "#ffffff",
   "--vg-glass-in": "#ffffff",
-  "--vg-soft": "#F3F6F3",
+  "--vg-soft": "#ffffff",
   "--vg-pop": "#ffffff",
-  "--vg-border": "#E4E9E5",
+  "--vg-border": "#E8E8E8",
   "--vg-bg-base": "#FFFFFF",
   "--vg-placeholder": "#8A938C",
 };
