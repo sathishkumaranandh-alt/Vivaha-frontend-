@@ -4,7 +4,7 @@ import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
 import {
   PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumFeatured, PremiumRecommended, PremiumMatches,
-  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges,
+  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges, PremiumFooter,
 } from "../components/HomePremium";
 import { apiFetch } from "../utils/api";
 import { toast } from "../utils/toast";
@@ -258,6 +258,7 @@ function Home() {
       <PremiumStories stories={stories} />
       <PremiumSteps />
       <PremiumCta isLoggedIn={!!currentUser} name={brand.name} />
+      <PremiumFooter isLoggedIn={!!currentUser} />
       <PremiumFloatNotice settings={settings} />
       <PremiumTabBar isLoggedIn={!!currentUser} />
     </div>
