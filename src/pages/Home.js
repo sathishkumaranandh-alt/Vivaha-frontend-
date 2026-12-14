@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
@@ -11,9 +11,6 @@ import { toast } from "../utils/toast";
 import { useBrand } from "../utils/brand";
 
 const CACHE_KEY = "vivaha_home_settings_v1";
-
-// Bundled hero (public/hero-sunset.jpg). Used when the admin has not uploaded their own picture
-// (an old Unsplash default saved in settings also counts as "not uploaded").
 const DEFAULT_HERO_IMAGE = "/deltawedds-hero.webp";
 const pickHeroImage = (v) => (!v || /images\.unsplash\.com/i.test(v) ? DEFAULT_HERO_IMAGE : v);
 
@@ -32,26 +29,33 @@ function getCachedSettings() {
   }
 }
 
-// Fixed palette: Home always looks the same (Deltawedds Elite green + gold),
-// whatever the Admin Site Theme is.
+// Ivory & Emerald Palette (matches the new HomePremium.css)
 const HOME_FIXED_VARS = {
-  "--vg-text": "#1C1C1C",
-  "--vg-text-rgb": "28,28,28",
-  "--vg-muted": "#757575",
-  "--vg-accent": "#0C831F",
-  "--vg-accent-rgb": "12,131,31",
-  "--vg-accent-hover": "#0A6A19",
-  "--vg-accent-dark": "#0A6A19",
-  "--vg-accent-soft": "#E8F5E9",
-  "--vg-gold": "#B8862B",
-  "--vg-brand": "#0C831F",
-  "--vg-glass": "#ffffff",
-  "--vg-glass-in": "#ffffff",
-  "--vg-soft": "#F4F6F8",
-  "--vg-pop": "#ffffff",
-  "--vg-border": "#F0F0F0",
-  "--vg-bg-base": "#FFFFFF",
+  "--vg-text": "#1A1D1A",
+  "--vg-text-rgb": "26,29,26",
+  "--vg-muted": "#6E756F",
+  "--vg-accent": "#0B7A3B",
+  "--vg-accent-rgb": "11,122,59",
+  "--vg-accent-hover": "#075C2B",
+  "--vg-accent-dark": "#075C2B",
+  "--vg-accent-soft": "#E6F4EA",
+  "--vg-gold": "#C89B3C",
+  "--vg-brand": "#0B7A3B",
+  "--vg-glass": "#FFFFFF",
+  "--vg-glass-in": "#FFFFFF",
+  "--vg-soft": "#F4F2EE",
+  "--vg-pop": "#FFFFFF",
+  "--vg-border": "#ECEAE4",
+  "--vg-bg-base": "#FAF8F5",
   "--vg-placeholder": "#9A9A9A",
+};
+
+// Optional client-side guard: hides obvious test/ad accounts (like "ALVQ COURSE")
+const isRealProfile = (p) => {
+  if (!p || !p.id || p.hidden_by_owner) return false;
+  const nm = String(p.name || p.full_name || "").toLowerCase();
+  if (/(alvq|course|demo|test user|dummy)/i.test(nm)) return false;
+  return true;
 };
 
 function Home() {
@@ -64,10 +68,10 @@ function Home() {
   const [settings, setSettings] = useState(getCachedSettings);
   const [currentUser, setCurrentUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
-  const [busyId, setBusyId] = useState(null); // which profile is being sent right now
-  const [sentIds, setSentIds] = useState([]); // profiles already sent an interest in this visit
+  const [busyId, setBusyId] = useState(null);
+  const [sentIds, setSentIds] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // age is left empty on purpose: the home search only filters by what the visitor typed
   const [heroSearch, setHeroSearch] = useState({
     lookingFor: "female",
     age: "",
@@ -102,7 +106,7 @@ function Home() {
     }
   };
 
-  // lets HomePremium's CSS restyle the site nav + footer on the Home page only
+  // Apply Home-only theme reset class
   useEffect(() => {
     document.documentElement.classList.add("hv-on");
     return () => document.documentElement.classList.remove("hv-on");
@@ -114,7 +118,7 @@ function Home() {
     return () => window.removeEventListener("theme-refresh", handler);
   }, []);
 
-  // pick up admin changes when the visitor returns to this tab
+  // Refresh settings when tab returns to focus
   useEffect(() => {
     const refresh = async () => {
       if (document.visibilityState !== "visible") return;
@@ -134,6 +138,7 @@ function Home() {
 
   useEffect(() => {
     async function load() {
+      setLoading(true);
       try {
         const { data: { user } } = await supabase.auth.getUser();
         setCurrentUser(user || null);
@@ -143,7 +148,7 @@ function Home() {
             const recRes = await apiFetch(`/profile/recommendations/${user.id}`);
             if (recRes.ok) {
               const recData = await recRes.json();
-              setRecommendations(recData.recommendations || []);
+              setRecommendations((recData.recommendations || []).filter(isRealProfile));
             }
           } catch (recErr) {
             console.warn("Home recommendations unavailable:", recErr);
@@ -157,7 +162,6 @@ function Home() {
           } catch {}
         }
 
-        // allSettled: one slow/failed request must not stop the others from showing
         const settle = (r) => (r.status === "fulfilled" ? r.value : null);
         const [settingsRes, featuredRes, storiesRes] = (await Promise.allSettled([
           apiFetch(`/settings?t=${Date.now()}`),
@@ -169,14 +173,12 @@ function Home() {
           const data = await settingsRes.json();
           const merged = { ...DEFAULTS, ...(data.settings || {}) };
           setSettings(merged);
-          try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify(merged));
-          } catch {}
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(merged)); } catch {}
         }
 
         if (featuredRes && featuredRes.ok) {
           const data = await featuredRes.json();
-          const all = data.results || [];
+          const all = (data.results || []).filter(isRealProfile);
           all.sort((a, b) => {
             if (a.is_boosted && !b.is_boosted) return -1;
             if (!a.is_boosted && b.is_boosted) return 1;
@@ -193,21 +195,22 @@ function Home() {
         }
       } catch (err) {
         console.error("Home load error:", err);
+      } finally {
+        setLoading(false);
       }
     }
     load();
   }, []);
 
-  // Logged-in members see profiles of the opposite gender first
-  const matches = (() => {
+  // Opposite-gender first for logged-in members
+  const matches = useMemo(() => {
     const myGender = ((userProfile && userProfile.gender) || "").toLowerCase();
     if (!currentUser || !myGender) return featured;
     const opposite = myGender === "male" ? "female" : "male";
     const list = featured.filter((p) => (p.gender || "").toLowerCase() === opposite);
     return list.length > 0 ? list : featured;
-  })();
+  }, [currentUser, userProfile, featured]);
 
-  // which gender the Search links should show: members see the opposite gender, visitors use the Bride/Groom switch
   const myGender = ((userProfile && userProfile.gender) || "").toLowerCase();
   const searchGender = currentUser && myGender ? (myGender === "male" ? "female" : "male") : heroSearch.lookingFor;
 
@@ -233,10 +236,9 @@ function Home() {
         minHeight: "100vh",
         width: "100%",
         boxSizing: "border-box",
-        fontFamily: "'Inter', sans-serif",
-        color: "#1C1C1C",
-        backgroundColor: "transparent",
-        backgroundImage: "linear-gradient(#ffffff, #ffffff)",
+        fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
+        color: "#1A1D1A",
+        backgroundColor: "#FAF8F5", // Warm Ivory (not white!)
         ...HOME_FIXED_VARS,
       }}
     >
@@ -252,7 +254,14 @@ function Home() {
       <PremiumAges gender={searchGender} />
       <PremiumBrowse communities={communities} settings={settings} gender={searchGender} />
       <PremiumRecommended profiles={recommendations} />
-      <PremiumMatches profiles={matches} onLike={handleLike} busyId={busyId} sentIds={sentIds} isLoggedIn={!!currentUser} gender={searchGender} />
+      <PremiumMatches
+        profiles={matches}
+        onLike={handleLike}
+        busyId={busyId}
+        sentIds={sentIds}
+        isLoggedIn={!!currentUser}
+        gender={searchGender}
+      />
       <PremiumFeatured profiles={featured} gender={searchGender} />
       <PremiumWhy />
       <PremiumStories stories={stories} />
@@ -265,4 +274,3 @@ function Home() {
 }
 
 export default Home;
-  
