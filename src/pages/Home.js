@@ -5,6 +5,8 @@ import { useCommunities } from "../utils/communities";
 import {
   PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumFeatured, PremiumRecommended, PremiumMatches,
   PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges, PremiumFooter,
+  PremiumLiveTicker, PremiumMuhurtham, PremiumRasi, PremiumThermometer, PremiumRasiSummary,
+  PremiumPoruthamCalc, PremiumVoiceIntro, PremiumSuccessReels, PremiumMatchOfDay, PremiumMatchmakerChat,
 } from "../components/HomePremium";
 import { apiFetch } from "../utils/api";
 import { toast } from "../utils/toast";
@@ -240,10 +242,13 @@ function Home() {
         setHeroSearch={setHeroSearch}
         onSearch={handleHeroSearch}
       />
+      <PremiumLiveTicker />
       <PremiumBanners isLoggedIn={!!currentUser} gender={searchGender} />
       {settings.home_show_stats !== "false" && <PremiumStats />}
+      <PremiumMuhurtham />
       <PremiumAges gender={searchGender} />
       <PremiumBrowse communities={communities} settings={settings} gender={searchGender} />
+      <PremiumRasi gender={searchGender} />
       <PremiumRecommended profiles={recommendations} />
       <PremiumMatches
         profiles={matches}
@@ -253,7 +258,14 @@ function Home() {
         isLoggedIn={!!currentUser}
         gender={searchGender}
       />
+      <PremiumThermometer />
+      <PremiumRasiSummary />
+      <PremiumPoruthamCalc />
       <PremiumFeatured profiles={featured} gender={searchGender} />
+      <PremiumVoiceIntro />
+      <PremiumSuccessReels />
+      <PremiumMatchOfDay />
+      <PremiumMatchmakerChat />
       <PremiumWhy />
       <PremiumStories stories={stories} />
       <PremiumSteps />
