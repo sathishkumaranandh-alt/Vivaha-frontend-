@@ -29,7 +29,6 @@ function getCachedSettings() {
   }
 }
 
-// Ivory & Emerald Palette (matches the new HomePremium.css)
 const HOME_FIXED_VARS = {
   "--vg-text": "#1A1D1A",
   "--vg-text-rgb": "26,29,26",
@@ -50,7 +49,6 @@ const HOME_FIXED_VARS = {
   "--vg-placeholder": "#9A9A9A",
 };
 
-// Optional client-side guard: hides obvious test/ad accounts (like "ALVQ COURSE")
 const isRealProfile = (p) => {
   if (!p || !p.id || p.hidden_by_owner) return false;
   const nm = String(p.name || p.full_name || "").toLowerCase();
@@ -70,7 +68,6 @@ function Home() {
   const [userProfile, setUserProfile] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [sentIds, setSentIds] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   const [heroSearch, setHeroSearch] = useState({
     lookingFor: "female",
@@ -106,7 +103,6 @@ function Home() {
     }
   };
 
-  // Apply Home-only theme reset class
   useEffect(() => {
     document.documentElement.classList.add("hv-on");
     return () => document.documentElement.classList.remove("hv-on");
@@ -118,7 +114,6 @@ function Home() {
     return () => window.removeEventListener("theme-refresh", handler);
   }, []);
 
-  // Refresh settings when tab returns to focus
   useEffect(() => {
     const refresh = async () => {
       if (document.visibilityState !== "visible") return;
@@ -138,7 +133,6 @@ function Home() {
 
   useEffect(() => {
     async function load() {
-      setLoading(true);
       try {
         const { data: { user } } = await supabase.auth.getUser();
         setCurrentUser(user || null);
@@ -195,14 +189,11 @@ function Home() {
         }
       } catch (err) {
         console.error("Home load error:", err);
-      } finally {
-        setLoading(false);
       }
     }
     load();
   }, []);
 
-  // Opposite-gender first for logged-in members
   const matches = useMemo(() => {
     const myGender = ((userProfile && userProfile.gender) || "").toLowerCase();
     if (!currentUser || !myGender) return featured;
@@ -238,7 +229,7 @@ function Home() {
         boxSizing: "border-box",
         fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
         color: "#1A1D1A",
-        backgroundColor: "#FAF8F5", // Warm Ivory (not white!)
+        backgroundColor: "#FAF8F5",
         ...HOME_FIXED_VARS,
       }}
     >
