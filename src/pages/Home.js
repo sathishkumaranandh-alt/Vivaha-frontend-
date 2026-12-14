@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
 import {
-  PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumRecommended, PremiumMatches,
+  PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumFeatured, PremiumRecommended, PremiumMatches,
   PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges,
 } from "../components/HomePremium";
 import { apiFetch } from "../utils/api";
@@ -253,6 +253,7 @@ function Home() {
       <PremiumBrowse communities={communities} settings={settings} gender={searchGender} />
       <PremiumRecommended profiles={recommendations} />
       <PremiumMatches profiles={matches} onLike={handleLike} busyId={busyId} sentIds={sentIds} isLoggedIn={!!currentUser} gender={searchGender} />
+      <PremiumFeatured profiles={featured} gender={searchGender} />
       <PremiumWhy />
       <PremiumStories stories={stories} />
       <PremiumSteps />
@@ -264,3 +265,4 @@ function Home() {
 }
 
 export default Home;
+  
