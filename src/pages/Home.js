@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
 import {
-  PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumNewToday, PremiumRecommended, PremiumMatches,
-  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar,
+  PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumRecommended, PremiumMatches,
+  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges,
 } from "../components/HomePremium";
 import { apiFetch } from "../utils/api";
 import { toast } from "../utils/toast";
@@ -35,23 +35,23 @@ function getCachedSettings() {
 // Fixed palette: Home always looks the same (Deltawedds Elite green + gold),
 // whatever the Admin Site Theme is.
 const HOME_FIXED_VARS = {
-  "--vg-text": "#14201A",
-  "--vg-text-rgb": "20,32,26",
-  "--vg-muted": "#6B756F",
-  "--vg-accent": "#0E7A38",
-  "--vg-accent-rgb": "14,122,56",
-  "--vg-accent-hover": "#0A5C28",
-  "--vg-accent-dark": "#0A5C28",
-  "--vg-accent-soft": "#F3F4F3",
+  "--vg-text": "#1C1C1C",
+  "--vg-text-rgb": "28,28,28",
+  "--vg-muted": "#757575",
+  "--vg-accent": "#0C831F",
+  "--vg-accent-rgb": "12,131,31",
+  "--vg-accent-hover": "#0A6A19",
+  "--vg-accent-dark": "#0A6A19",
+  "--vg-accent-soft": "#E8F5E9",
   "--vg-gold": "#B8862B",
-  "--vg-brand": "linear-gradient(135deg,#14903F,#0A5C28)",
+  "--vg-brand": "#0C831F",
   "--vg-glass": "#ffffff",
   "--vg-glass-in": "#ffffff",
-  "--vg-soft": "#ffffff",
+  "--vg-soft": "#F4F6F8",
   "--vg-pop": "#ffffff",
-  "--vg-border": "#E8E8E8",
+  "--vg-border": "#F0F0F0",
   "--vg-bg-base": "#FFFFFF",
-  "--vg-placeholder": "#8A938C",
+  "--vg-placeholder": "#9A9A9A",
 };
 
 function Home() {
@@ -64,7 +64,8 @@ function Home() {
   const [settings, setSettings] = useState(getCachedSettings);
   const [currentUser, setCurrentUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busyId, setBusyId] = useState(null); // which profile is being sent right now
+  const [sentIds, setSentIds] = useState([]); // profiles already sent an interest in this visit
 
   // age is left empty on purpose: the home search only filters by what the visitor typed
   const [heroSearch, setHeroSearch] = useState({
@@ -79,13 +80,15 @@ function Home() {
       navigate("/login");
       return;
     }
-    setBusy(true);
+    if (busyId || sentIds.includes(profile.id)) return;
+    setBusyId(profile.id);
     try {
       const res = await apiFetch("/interests/send", {
         method: "POST",
         body: JSON.stringify({ receiver_id: profile.id, type: "interest" }),
       });
       if (res.ok) {
+        setSentIds((prev) => [...prev, profile.id]);
         toast.success("💌 Interest sent!");
       } else {
         const e = await res.json().catch(() => ({}));
@@ -95,7 +98,7 @@ function Home() {
       console.error("Like error:", err);
       toast.error("Network error. Please try again.");
     } finally {
-      setBusy(false);
+      setBusyId(null);
     }
   };
 
@@ -231,7 +234,7 @@ function Home() {
         width: "100%",
         boxSizing: "border-box",
         fontFamily: "'Inter', sans-serif",
-        color: "#14201A",
+        color: "#1C1C1C",
         backgroundColor: "transparent",
         backgroundImage: "linear-gradient(#ffffff, #ffffff)",
         ...HOME_FIXED_VARS,
@@ -244,12 +247,12 @@ function Home() {
         setHeroSearch={setHeroSearch}
         onSearch={handleHeroSearch}
       />
-      {settings.home_show_stats !== "false" && <PremiumStats />}
       <PremiumBanners isLoggedIn={!!currentUser} gender={searchGender} />
+      {settings.home_show_stats !== "false" && <PremiumStats />}
+      <PremiumAges gender={searchGender} />
       <PremiumBrowse communities={communities} settings={settings} gender={searchGender} />
       <PremiumRecommended profiles={recommendations} />
-      <PremiumMatches profiles={matches} onLike={handleLike} busy={busy} isLoggedIn={!!currentUser} gender={searchGender} />
-      <PremiumNewToday profiles={featured} />
+      <PremiumMatches profiles={matches} onLike={handleLike} busyId={busyId} sentIds={sentIds} isLoggedIn={!!currentUser} gender={searchGender} />
       <PremiumWhy />
       <PremiumStories stories={stories} />
       <PremiumSteps />
@@ -261,4 +264,4 @@ function Home() {
 }
 
 export default Home;
-    
+               
