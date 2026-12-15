@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
 import {
-  PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumFeatured, PremiumRecommended, PremiumMatches,
-  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges, PremiumFooter,
-  PremiumLiveTicker, PremiumMuhurtham, PremiumRasi, PremiumThermometer, PremiumRasiSummary,
-  PremiumPoruthamCalc, PremiumVoiceIntro, PremiumSuccessReels, PremiumMatchOfDay, PremiumMatchmakerChat,
+  PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumFeatured,
+  PremiumRecommended, PremiumMatches, PremiumWhy, PremiumStories, PremiumSteps,
+  PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges, PremiumFooter,
+  PremiumLiveTicker, PremiumMuhurtham, PremiumRasi, PremiumThermometer,
+  PremiumRasiSummary, PremiumPoruthamCalc, PremiumVoiceIntro, PremiumSuccessReels,
+  PremiumMatchOfDay, PremiumMatchmakerChat,
 } from "../components/HomePremium";
 import { apiFetch } from "../utils/api";
 import { toast } from "../utils/toast";
@@ -32,22 +34,22 @@ function getCachedSettings() {
 }
 
 const HOME_FIXED_VARS = {
-  "--vg-text": "#1A1D1A",
-  "--vg-text-rgb": "26,29,26",
-  "--vg-muted": "#6E756F",
-  "--vg-accent": "#0B7A3B",
-  "--vg-accent-rgb": "11,122,59",
-  "--vg-accent-hover": "#075C2B",
-  "--vg-accent-dark": "#075C2B",
-  "--vg-accent-soft": "#E6F4EA",
-  "--vg-gold": "#C89B3C",
-  "--vg-brand": "#0B7A3B",
+  "--vg-text": "#161816",
+  "--vg-text-rgb": "22,24,22",
+  "--vg-muted": "#6B7169",
+  "--vg-accent": "#0A6B34",
+  "--vg-accent-rgb": "10,107,52",
+  "--vg-accent-hover": "#05451F",
+  "--vg-accent-dark": "#05451F",
+  "--vg-accent-soft": "#E8F5EE",
+  "--vg-gold": "#B8862B",
+  "--vg-brand": "#0A6B34",
   "--vg-glass": "#FFFFFF",
   "--vg-glass-in": "#FFFFFF",
   "--vg-soft": "#F4F2EE",
   "--vg-pop": "#FFFFFF",
-  "--vg-border": "#ECEAE4",
-  "--vg-bg-base": "#FAF8F5",
+  "--vg-border": "#EAE7DF",
+  "--vg-bg-base": "#FBF9F4",
   "--vg-placeholder": "#9A9A9A",
 };
 
@@ -77,6 +79,13 @@ function Home() {
     location: "",
     community: "",
   });
+
+  // Merge brand name into settings for the header logo
+  const brandName = brand?.name || "Delaweededs";
+  const effectiveSettings = useMemo(
+    () => ({ ...settings, brand_name: settings.brand_name || brandName }),
+    [settings, brandName]
+  );
 
   const handleLike = async (profile) => {
     if (!currentUser) {
@@ -230,13 +239,13 @@ function Home() {
         width: "100%",
         boxSizing: "border-box",
         fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-        color: "#1A1D1A",
-        backgroundColor: "#FAF8F5",
+        color: "#161816",
+        backgroundColor: "#FBF9F4",
         ...HOME_FIXED_VARS,
       }}
     >
       <PremiumHeader
-        settings={settings}
+        settings={effectiveSettings}
         heroImage={pickHeroImage(settings.home_hero_image)}
         heroSearch={heroSearch}
         setHeroSearch={setHeroSearch}
@@ -247,7 +256,7 @@ function Home() {
       {settings.home_show_stats !== "false" && <PremiumStats />}
       <PremiumMuhurtham />
       <PremiumAges gender={searchGender} />
-      <PremiumBrowse communities={communities} settings={settings} gender={searchGender} />
+      <PremiumBrowse communities={communities} settings={effectiveSettings} gender={searchGender} />
       <PremiumRasi gender={searchGender} />
       <PremiumRecommended profiles={recommendations} />
       <PremiumMatches
@@ -269,9 +278,9 @@ function Home() {
       <PremiumWhy />
       <PremiumStories stories={stories} />
       <PremiumSteps />
-      <PremiumCta isLoggedIn={!!currentUser} name={brand.name} />
+      <PremiumCta isLoggedIn={!!currentUser} />
       <PremiumFooter isLoggedIn={!!currentUser} />
-      <PremiumFloatNotice settings={settings} />
+      <PremiumFloatNotice settings={effectiveSettings} />
       <PremiumTabBar isLoggedIn={!!currentUser} />
     </div>
   );
