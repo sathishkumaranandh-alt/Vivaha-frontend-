@@ -5,6 +5,7 @@ import Navbar from "./components/Navigation";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import InstallAppButton from "./components/InstallAppButton";
+import AiChat from "./components/AiChat";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import { apiFetch } from "./utils/api";
 import { applyVgTheme } from "./utils/vgThemes";
@@ -262,6 +263,7 @@ function App() {
         </div>
         <Footer />
         <InstallAppButton />
+        <AiChat />
         <PWAInstallPrompt />
       </div>
     </Router>
@@ -269,4 +271,5 @@ function App() {
 }
 
 export default App;
-  
+
+      
