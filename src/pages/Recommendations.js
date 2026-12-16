@@ -80,13 +80,13 @@ function Recommendations() {
             style={{
               fontFamily: "'Playfair Display', serif",
               fontSize: isMobile ? "22px" : "28px",
-              color: "#8B0A2E",
+              color: "#0A6B34",
               marginBottom: "4px",
             }}
           >
             💕 Recommended for You
           </h1>
-          <p style={{ color: "#8a6b6b", fontSize: "13px", margin: 0 }}>
+          <p style={{ color: "#6B7169", fontSize: "13px", margin: 0 }}>
             Personalized matches based on your profile
           </p>
         </div>
@@ -94,7 +94,7 @@ function Recommendations() {
           style={{
             background:
               plan === "platinum"
-                ? "linear-gradient(135deg, #fce7f3, #fbcfe8)"
+                ? "linear-gradient(135deg, #E8F5EE, #fbcfe8)"
                 : plan === "gold"
                 ? "linear-gradient(135deg, #fef3c7, #fde68a)"
                 : "#f3f4f6",
@@ -119,8 +119,8 @@ function Recommendations() {
       {isFree && recommendations.length > 0 && (
         <div
           style={{
-            background: "linear-gradient(135deg, #FDF2F6, #FFF9F5)",
-            border: "1px solid #f0e0e0",
+            background: "linear-gradient(135deg, #E8F5EE, #FBF9F4)",
+            border: "1px solid #EAE7DF",
             borderRadius: "14px",
             padding: "16px",
             marginBottom: "20px",
@@ -131,14 +131,14 @@ function Recommendations() {
             gap: "12px",
           }}
         >
-          <div style={{ fontSize: "13px", color: "#8a6b6b" }}>
+          <div style={{ fontSize: "13px", color: "#6B7169" }}>
             🔒 Free plan shows <strong>5 recommendations</strong>. Upgrade for
             more!
           </div>
           <Link
             to="/subscription"
             style={{
-              background: "linear-gradient(135deg, #D4A017, #b8860b)",
+              background: "linear-gradient(135deg, #B8862B, #B8862B)",
               color: "white",
               padding: "10px 20px",
               borderRadius: "10px",
@@ -160,16 +160,16 @@ function Recommendations() {
             borderRadius: "14px",
             padding: "60px 20px",
             textAlign: "center",
-            border: "1px solid #f0e0e0",
+            border: "1px solid #EAE7DF",
           }}
         >
           <div style={{ fontSize: "50px", marginBottom: "12px" }}>💕</div>
-          <h3 style={{ color: "#8B0A2E", marginBottom: "8px" }}>
+          <h3 style={{ color: "#0A6B34", marginBottom: "8px" }}>
             No recommendations yet
           </h3>
           <p
             style={{
-              color: "#8a6b6b",
+              color: "#6B7169",
               fontSize: "13px",
               marginBottom: "20px",
             }}
@@ -179,7 +179,7 @@ function Recommendations() {
           <Link
             to="/profile"
             style={{
-              background: "#8B0A2E",
+              background: "#0A6B34",
               color: "white",
               padding: "12px 24px",
               borderRadius: "10px",
@@ -211,3 +211,4 @@ function Recommendations() {
 }
 
 export default Recommendations; 
+                            
