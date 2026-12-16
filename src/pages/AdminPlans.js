@@ -196,20 +196,20 @@ function AdminPlans() {
   const S = {
     page: { maxWidth: "1100px", margin: "0 auto", padding: isMobile ? "16px" : "32px" },
     header: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", flexWrap: "wrap", gap: 12 },
-    h1: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "22px" : "28px", color: "#8B0A2E", marginBottom: "4px" },
-    sub: { color: "#8a6b6b", fontSize: "13px", margin: 0 },
-    btn: { background: "#8B0A2E", color: "white", border: "none", padding: "12px 20px", borderRadius: "10px", fontWeight: 700, cursor: "pointer", fontSize: "14px", fontFamily: "inherit" },
-    backBtn: { background: "#e5e7eb", color: "#8B0A2E", padding: "10px 18px", borderRadius: 8, textDecoration: "none", fontWeight: "bold", fontSize: 14 },
-    card: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #f0e0e0", marginBottom: "16px" },
+    h1: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "22px" : "28px", color: "#0A6B34", marginBottom: "4px" },
+    sub: { color: "#6B7169", fontSize: "13px", margin: 0 },
+    btn: { background: "#0A6B34", color: "white", border: "none", padding: "12px 20px", borderRadius: "10px", fontWeight: 700, cursor: "pointer", fontSize: "14px", fontFamily: "inherit" },
+    backBtn: { background: "#e5e7eb", color: "#0A6B34", padding: "10px 18px", borderRadius: 8, textDecoration: "none", fontWeight: "bold", fontSize: 14 },
+    card: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #EAE7DF", marginBottom: "16px" },
     label: { display: "block", fontSize: "11px", fontWeight: 700, color: "#555", marginBottom: "6px", textTransform: "uppercase" },
-    input: { width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", fontFamily: "inherit", outline: "none", background: "#FFF9F5", boxSizing: "border-box" },
+    input: { width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", fontFamily: "inherit", outline: "none", background: "#FBF9F4", boxSizing: "border-box" },
     permsGrid: { display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)", gap: "10px", marginTop: "12px" },
-    permRow: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: "#FFF9F5", borderRadius: "8px", border: "1px solid #f0e0e0" },
-    permLabel: { fontSize: "13px", color: "#2D1B1B", fontWeight: 600 },
-    planCard: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #f0e0e0", marginBottom: "12px" },
+    permRow: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: "#FBF9F4", borderRadius: "8px", border: "1px solid #EAE7DF" },
+    permLabel: { fontSize: "13px", color: "#161816", fontWeight: 600 },
+    planCard: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #EAE7DF", marginBottom: "12px" },
     planHeader: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px", flexWrap: "wrap", gap: 12 },
-    planName: { fontFamily: "'Playfair Display', serif", fontSize: "20px", fontWeight: 700, color: "#8B0A2E", marginBottom: "4px" },
-    planPrice: { fontSize: "14px", color: "#8a6b6b" },
+    planName: { fontFamily: "'Playfair Display', serif", fontSize: "20px", fontWeight: 700, color: "#0A6B34", marginBottom: "4px" },
+    planPrice: { fontSize: "14px", color: "#6B7169" },
     planBtns: { display: "flex", gap: 8, flexWrap: "wrap" },
     smallBtn: { border: "none", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" },
   };
@@ -231,7 +231,7 @@ function AdminPlans() {
 
       {showCreate && (
         <div style={S.card}>
-          <h3 style={{ color: "#8B0A2E", marginTop: 0, marginBottom: "16px" }}>➕ New Plan</h3>
+          <h3 style={{ color: "#0A6B34", marginTop: 0, marginBottom: "16px" }}>➕ New Plan</h3>
 
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr 1fr", gap: 12, marginBottom: 16 }}>
             <div><label style={S.label}>Plan Name</label><input style={S.input} value={newPlan.name} onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })} placeholder="e.g. Diamond" /></div>
@@ -240,13 +240,13 @@ function AdminPlans() {
             <div><label style={S.label}>Display Order</label><input type="number" style={S.input} value={newPlan.display_order} onChange={(e) => setNewPlan({ ...newPlan, display_order: parseInt(e.target.value) || 0 })} /></div>
           </div>
 
-          <h4 style={{ fontSize: 13, color: "#8B0A2E", marginBottom: 10, textTransform: "uppercase" }}>Permissions</h4>
+          <h4 style={{ fontSize: 13, color: "#0A6B34", marginBottom: 10, textTransform: "uppercase" }}>Permissions</h4>
           <div style={S.permsGrid}>
             {PERMISSION_FIELDS.map((p) => (
               <div key={p.key} style={S.permRow}>
                 <span style={S.permLabel}>{p.label}</span>
                 {p.type === "bool" ? (
-                  <input type="checkbox" checked={newPlan.permissions[p.key] || false} onChange={() => toggleNewPermission(p.key)} style={{ width: 20, height: 20, accentColor: "#8B0A2E" }} />
+                  <input type="checkbox" checked={newPlan.permissions[p.key] || false} onChange={() => toggleNewPermission(p.key)} style={{ width: 20, height: 20, accentColor: "#0A6B34" }} />
                 ) : (
                   <input type="number" value={newPlan.permissions[p.key] || 0} onChange={(e) => updateNewPermissionValue(p.key, parseInt(e.target.value) || 0)} style={{ width: 80, padding: "6px 8px", border: "1px solid #d1d5db", borderRadius: 6, fontSize: 13, textAlign: "center", fontFamily: "inherit" }} />
                 )}
@@ -318,7 +318,7 @@ function AdminPlans() {
                   <span style={S.permLabel}>{p.label}</span>
                   {p.type === "bool" ? (
                     isEditing ? (
-                      <input type="checkbox" checked={perms[p.key] || false} onChange={() => togglePermission(p.key)} style={{ width: 20, height: 20, accentColor: "#8B0A2E" }} />
+                      <input type="checkbox" checked={perms[p.key] || false} onChange={() => togglePermission(p.key)} style={{ width: 20, height: 20, accentColor: "#0A6B34" }} />
                     ) : (
                       <span style={{ fontSize: 16 }}>{perms[p.key] ? "✅" : "❌"}</span>
                     )
@@ -326,7 +326,7 @@ function AdminPlans() {
                     isEditing ? (
                       <input type="number" value={perms[p.key] || 0} onChange={(e) => updatePermissionValue(p.key, parseInt(e.target.value) || 0)} style={{ width: 80, padding: "6px 8px", border: "1px solid #d1d5db", borderRadius: 6, fontSize: 13, textAlign: "center", fontFamily: "inherit" }} />
                     ) : (
-                      <strong style={{ color: "#8B0A2E", fontSize: 14 }}>{perms[p.key] || 0}</strong>
+                      <strong style={{ color: "#0A6B34", fontSize: 14 }}>{perms[p.key] || 0}</strong>
                     )
                   )}
                 </div>
@@ -340,3 +340,4 @@ function AdminPlans() {
 }
 
 export default AdminPlans;
+            
