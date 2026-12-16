@@ -174,18 +174,18 @@ function AdminUserPermissions() {
   const S = {
     page: { maxWidth: "1000px", margin: "0 auto", padding: isMobile ? "16px" : "32px" },
     header: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", flexWrap: "wrap", gap: 12 },
-    h1: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "22px" : "28px", color: "#8B0A2E", marginBottom: "4px" },
-    sub: { color: "#8a6b6b", fontSize: "13px", margin: 0 },
-    card: { background: "white", borderRadius: "14px", padding: "24px", border: "1px solid #f0e0e0", marginBottom: "16px" },
+    h1: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "22px" : "28px", color: "#0A6B34", marginBottom: "4px" },
+    sub: { color: "#6B7169", fontSize: "13px", margin: 0 },
+    card: { background: "white", borderRadius: "14px", padding: "24px", border: "1px solid #EAE7DF", marginBottom: "16px" },
     label: { display: "block", fontSize: "11px", fontWeight: 700, color: "#555", marginBottom: "6px", textTransform: "uppercase" },
-    input: { width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", fontFamily: "inherit", outline: "none", background: "#FFF9F5", boxSizing: "border-box" },
+    input: { width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "14px", fontFamily: "inherit", outline: "none", background: "#FBF9F4", boxSizing: "border-box" },
     permsGrid: { display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)", gap: "10px", marginTop: "12px" },
-    permRow: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: "#FFF9F5", borderRadius: "8px", border: "1px solid #f0e0e0", gap: 8, position: "relative" },
-    permRowOverride: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: "#FEF3C7", borderRadius: "8px", border: "1.5px solid #D4A017", gap: 8, position: "relative" },
-    permLabel: { fontSize: "13px", color: "#2D1B1B", fontWeight: 600, flex: 1 },
-    planHint: { fontSize: "10px", color: "#8a6b6b", fontStyle: "italic", marginTop: "2px" },
-    btn: { background: "#8B0A2E", color: "white", border: "none", padding: "12px 20px", borderRadius: "10px", fontWeight: 700, cursor: "pointer", fontSize: "14px", fontFamily: "inherit" },
-    backBtn: { background: "#e5e7eb", color: "#8B0A2E", padding: "10px 18px", borderRadius: 8, textDecoration: "none", fontWeight: "bold", fontSize: 14 },
+    permRow: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: "#FBF9F4", borderRadius: "8px", border: "1px solid #EAE7DF", gap: 8, position: "relative" },
+    permRowOverride: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: "#FEF3C7", borderRadius: "8px", border: "1.5px solid #B8862B", gap: 8, position: "relative" },
+    permLabel: { fontSize: "13px", color: "#161816", fontWeight: 600, flex: 1 },
+    planHint: { fontSize: "10px", color: "#6B7169", fontStyle: "italic", marginTop: "2px" },
+    btn: { background: "#0A6B34", color: "white", border: "none", padding: "12px 20px", borderRadius: "10px", fontWeight: 700, cursor: "pointer", fontSize: "14px", fontFamily: "inherit" },
+    backBtn: { background: "#e5e7eb", color: "#0A6B34", padding: "10px 18px", borderRadius: 8, textDecoration: "none", fontWeight: "bold", fontSize: 14 },
     resetBtn: { background: "#f3f4f6", color: "#374151", border: "none", padding: "12px 20px", borderRadius: "10px", fontWeight: 700, cursor: "pointer", fontSize: "14px", fontFamily: "inherit" },
     catRow: { display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "12px" },
     catChip: { padding: "8px 14px", borderRadius: "20px", border: "1.5px solid #e5e7eb", background: "white", fontSize: "12px", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" },
@@ -207,8 +207,8 @@ function AdminUserPermissions() {
 
       {/* Apply Preset Category */}
       <div style={S.card}>
-        <h3 style={{ color: "#8B0A2E", marginTop: 0, marginBottom: "6px", fontSize: "16px" }}>⚡ Quick Apply Category</h3>
-        <p style={{ color: "#8a6b6b", fontSize: "12px", marginBottom: "12px" }}>
+        <h3 style={{ color: "#0A6B34", marginTop: 0, marginBottom: "6px", fontSize: "16px" }}>⚡ Quick Apply Category</h3>
+        <p style={{ color: "#6B7169", fontSize: "12px", marginBottom: "12px" }}>
           Apply a preset category to instantly grant a set of permissions.
         </p>
         <div style={S.catRow}>
@@ -227,8 +227,8 @@ function AdminUserPermissions() {
 
       {/* Custom Permissions */}
       <div style={S.card}>
-        <h3 style={{ color: "#8B0A2E", marginTop: 0, marginBottom: "6px", fontSize: "16px" }}>🎛️ Custom Permissions</h3>
-        <p style={{ color: "#8a6b6b", fontSize: "12px", marginBottom: "12px" }}>
+        <h3 style={{ color: "#0A6B34", marginTop: 0, marginBottom: "6px", fontSize: "16px" }}>🎛️ Custom Permissions</h3>
+        <p style={{ color: "#6B7169", fontSize: "12px", marginBottom: "12px" }}>
           These override the user's plan. <strong>Highlighted rows (yellow)</strong> are explicit overrides.
           Other rows use the plan's default value.
         </p>
@@ -257,7 +257,7 @@ function AdminUserPermissions() {
                       type="checkbox"
                       checked={boolVal}
                       onChange={() => togglePermission(p.key)}
-                      style={{ width: 20, height: 20, accentColor: "#8B0A2E", cursor: "pointer" }}
+                      style={{ width: 20, height: 20, accentColor: "#0A6B34", cursor: "pointer" }}
                     />
                     {isOverride && (
                       <button onClick={() => clearOverride(p.key)} style={S.clearBtn} title="Clear override">clear</button>
