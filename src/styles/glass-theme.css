@@ -261,3 +261,66 @@ html[data-vg-theme="golden"] h2,
 html[data-vg-theme="golden"] h3 {
   font-family: "Playfair Display", Georgia, "Times New Roman", serif !important;
 }
+
+/* ============================================================
+   "Deltawedds" — the Home page design, applied to EVERY page.
+   Cream background, solid white cards, forest green + gold, Catamaran headings.
+   This is the site theme while the admin theme picker is temporarily locked
+   (see FORCED_THEME in utils/vgThemes.js).
+   ============================================================ */
+html[data-vg-theme="deltawedds"] {
+  --vg-text: #161816; --vg-text-rgb: 22, 24, 22; --vg-muted: #6b7169;
+  --vg-accent: #0a6b34; --vg-accent-rgb: 10, 107, 52; --vg-accent-hover: #05451f;
+  --vg-gold: #b8862b;
+  --vg-on-brand: #ffffff;
+  --vg-brand: linear-gradient(135deg, #0a6b34 0%, #05451f 100%);
+  --vg-brand-soft: rgba(10, 107, 52, 0.12);
+  --vg-glass: #ffffff; --vg-glass-in: #ffffff; --vg-soft: #f4f2ee; --vg-pop: #ffffff;
+  --vg-border: #eae7df;
+  --vg-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+  --vg-blur: none;
+  --vg-bg-base: #fbf9f4;
+  --vg-orb-1: transparent; --vg-orb-2: transparent; --vg-orb-3: transparent;
+  --vg-grad-a: #fbf9f4; --vg-grad-b: #fbf9f4;
+  --vg-auth-a: #e8f5ee; --vg-auth-b: #fbf4e4;
+  --vg-accent-dark: #05451f; --vg-accent-soft: #e8f5ee; --vg-placeholder: #9a9a9a;
+}
+html[data-vg-theme="deltawedds"] body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  background-color: #fbf9f4 !important; background-image: none !important;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-vg-theme="deltawedds"] body::before,
+html[data-vg-theme="deltawedds"] body::after { display: none !important; content: none !important; }
+html[data-vg-theme="deltawedds"] input,
+html[data-vg-theme="deltawedds"] button,
+html[data-vg-theme="deltawedds"] select,
+html[data-vg-theme="deltawedds"] textarea { font-family: inherit; }
+html[data-vg-theme="deltawedds"] h1,
+html[data-vg-theme="deltawedds"] h2,
+html[data-vg-theme="deltawedds"] h3 { font-family: 'Catamaran', 'Plus Jakarta Sans', sans-serif !important; }
+/* glass surfaces become clean solid white cards with a hairline border */
+html[data-vg-theme="deltawedds"] [data-vg-bg="glass"],
+html[data-vg-theme="deltawedds"] [data-vg-bg="glass-in"],
+html[data-vg-theme="deltawedds"] [data-vg-bg="pop"] {
+  background: #ffffff !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-color: #eae7df !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05) !important;
+}
+html[data-vg-theme="deltawedds"] [data-vg-bg="soft"] { background: #f4f2ee !important; }
+/* navbar — same as Home */
+html[data-vg-theme="deltawedds"] nav.vg-nav {
+  background-color: rgba(251, 249, 244, 0.94) !important; background-image: none !important;
+  -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important;
+  border: 0 !important; border-bottom: 1px solid #eae7df !important; border-radius: 0 !important;
+  box-shadow: none !important; width: 100% !important; max-width: none !important;
+  margin: 0 !important; top: 0 !important; padding: 8px 16px !important;
+}
+html[data-vg-theme="deltawedds"] nav.vg-nav .vg-nav-circle { background: #0a6b34 !important; color: #fff !important; box-shadow: none !important; }
+html[data-vg-theme="deltawedds"] nav.vg-nav .vg-nav-circle + div > div:first-child { color: #0a6b34 !important; }
+html[data-vg-theme="deltawedds"] nav.vg-nav .vg-nav-sub { color: #6b7169 !important; }
+html[data-vg-theme="deltawedds"] .vg-strip { background: transparent !important; border: 0 !important; box-shadow: none !important; margin: 8px auto 0 !important; padding: 4px 16px !important; }
+html[data-vg-theme="deltawedds"] .vg-strip .vg-strip-div { display: none !important; }
+html[data-vg-theme="deltawedds"] .vg-strip span { color: #0a6b34 !important; font-family: 'Catamaran', sans-serif !important; font-style: normal !important; }
+/* footer keeps its forest-green look (already matches) */
