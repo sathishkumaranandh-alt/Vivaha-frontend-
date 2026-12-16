@@ -1,5 +1,5 @@
 // 🛡️ Privacy: draws the initial-letter avatar locally (no member name is sent to any third-party site)
-export function initialsAvatar(name, bg = "#8B0A2E", fg = "#ffffff") {
+export function initialsAvatar(name, bg = "#0A6B34", fg = "#ffffff") {
   const letter = (String(name || "?").trim()[0] || "?").toUpperCase().replace(/[<>&"']/g, "?");
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">` +
