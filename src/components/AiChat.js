@@ -65,7 +65,7 @@ export default function AiChat() {
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMsgs([...next, { role: "assistant", content: ERR[d.error] || ERR.ai_failed, error: true }]);
+        setMsgs([...next, { role: "assistant", content: (ERR[d.error] || ERR.ai_failed) + (d.reason ? `\n(${d.reason})` : ""), error: true }]);
       } else {
         setMsgs([...next, { role: "assistant", content: d.reply, profiles: d.profiles || [] }]);
       }
@@ -141,4 +141,5 @@ export default function AiChat() {
       ) : null}
     </>
   );
-}
+      }
+      
