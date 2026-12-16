@@ -119,16 +119,16 @@ function Boost() {
   const S = {
     page: { maxWidth: "700px", margin: "0 auto", padding: isMobile ? "16px" : "32px" },
     header: { marginBottom: "24px" },
-    h1: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "24px" : "32px", color: "#8B0A2E", marginBottom: "4px" },
-    sub: { color: "#8a6b6b", fontSize: "14px", margin: 0 },
-    heroCard: { background: "linear-gradient(135deg, #8B0A2E, #a01438)", borderRadius: "20px", padding: isMobile ? "28px 20px" : "40px 32px", color: "white", textAlign: "center", marginBottom: "24px", boxShadow: "0 12px 40px rgba(139,10,46,0.25)" },
+    h1: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "24px" : "32px", color: "#0A6B34", marginBottom: "4px" },
+    sub: { color: "#6B7169", fontSize: "14px", margin: 0 },
+    heroCard: { background: "linear-gradient(135deg, #0A6B34, #05451F)", borderRadius: "20px", padding: isMobile ? "28px 20px" : "40px 32px", color: "white", textAlign: "center", marginBottom: "24px", boxShadow: "0 12px 40px rgba(10,107,52,0.25)" },
     heroIcon: { fontSize: "64px", marginBottom: "16px" },
     heroTitle: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "24px" : "30px", fontWeight: 900, marginBottom: "10px" },
     heroSub: { fontSize: "14px", opacity: 0.9, lineHeight: 1.6, maxWidth: "480px", margin: "0 auto 20px auto" },
     priceBox: { display: "inline-block", background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.3)", padding: "10px 24px", borderRadius: "20px", fontSize: "13px", fontWeight: 700, marginBottom: "24px" },
-    heroBtn: { background: "#D4A017", color: "#8B0A2E", border: "none", padding: "16px 40px", borderRadius: "12px", fontWeight: 700, fontSize: "16px", cursor: "pointer", fontFamily: "inherit" },
+    heroBtn: { background: "#B8862B", color: "#0A6B34", border: "none", padding: "16px 40px", borderRadius: "12px", fontWeight: 700, fontSize: "16px", cursor: "pointer", fontFamily: "inherit" },
     activeCard: { background: "linear-gradient(135deg, #16a34a, #22c55e)", borderRadius: "16px", padding: "24px", color: "white", textAlign: "center", marginBottom: "24px" },
-    featureCard: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #f0e0e0", marginBottom: "14px", display: "flex", alignItems: "flex-start", gap: "14px" },
+    featureCard: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #EAE7DF", marginBottom: "14px", display: "flex", alignItems: "flex-start", gap: "14px" },
   };
 
   return (
@@ -166,9 +166,9 @@ function Boost() {
             </button>
           </div>
 
-          <div style={S.featureCard}><div style={{ fontSize: "24px" }}>⬆️</div><div><div style={{ fontSize: "15px", fontWeight: 700, color: "#8B0A2E" }}>Top of Search Results</div><p style={{ fontSize: "13px", color: "#8a6b6b", margin: 0 }}>Your profile appears first when anyone searches for matches.</p></div></div>
-          <div style={S.featureCard}><div style={{ fontSize: "24px" }}>⭐</div><div><div style={{ fontSize: "15px", fontWeight: 700, color: "#8B0A2E" }}>Featured Profile Badge</div><p style={{ fontSize: "13px", color: "#8a6b6b", margin: 0 }}>A golden "Boosted" badge appears next to your name.</p></div></div>
-          <div style={S.featureCard}><div style={{ fontSize: "24px" }}>👀</div><div><div style={{ fontSize: "15px", fontWeight: 700, color: "#8B0A2E" }}>Up to 10x More Views</div><p style={{ fontSize: "13px", color: "#8a6b6b", margin: 0 }}>Boosted profiles get significantly more views.</p></div></div>
+          <div style={S.featureCard}><div style={{ fontSize: "24px" }}>⬆️</div><div><div style={{ fontSize: "15px", fontWeight: 700, color: "#0A6B34" }}>Top of Search Results</div><p style={{ fontSize: "13px", color: "#6B7169", margin: 0 }}>Your profile appears first when anyone searches for matches.</p></div></div>
+          <div style={S.featureCard}><div style={{ fontSize: "24px" }}>⭐</div><div><div style={{ fontSize: "15px", fontWeight: 700, color: "#0A6B34" }}>Featured Profile Badge</div><p style={{ fontSize: "13px", color: "#6B7169", margin: 0 }}>A golden "Boosted" badge appears next to your name.</p></div></div>
+          <div style={S.featureCard}><div style={{ fontSize: "24px" }}>👀</div><div><div style={{ fontSize: "15px", fontWeight: 700, color: "#0A6B34" }}>Up to 10x More Views</div><p style={{ fontSize: "13px", color: "#6B7169", margin: 0 }}>Boosted profiles get significantly more views.</p></div></div>
         </>
       )}
     </div>
@@ -176,3 +176,4 @@ function Boost() {
 }
 
 export default Boost;
+        
