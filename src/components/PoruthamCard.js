@@ -37,8 +37,8 @@ export default function PoruthamCard({ profileId }) {
     if (data.reason === "locked") {
       return (
         <div style={card}>
-          <div style={{ fontWeight: 700, color: "var(--vg-text, #2D1B1B)" }}>🔯 Porutham (Jathagam match)</div>
-          <Link to="/subscription" style={{ color: "#D4A017", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>
+          <div style={{ fontWeight: 700, color: "var(--vg-text, #161816)" }}>🔯 Porutham (Jathagam match)</div>
+          <Link to="/subscription" style={{ color: "#B8862B", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>
             🔒 Upgrade to see your 10 Porutham match
           </Link>
         </div>
@@ -47,11 +47,11 @@ export default function PoruthamCard({ profileId }) {
     if (data.reason === "my_missing") {
       return (
         <div style={card}>
-          <div style={{ fontWeight: 700, color: "var(--vg-text, #2D1B1B)" }}>🔯 Porutham (Jathagam match)</div>
+          <div style={{ fontWeight: 700, color: "var(--vg-text, #161816)" }}>🔯 Porutham (Jathagam match)</div>
           <div style={{ fontSize: 14, color: "var(--vg-muted, #666)", margin: "4px 0 8px" }}>
             Add your Rasi and Nakshatra to see how well your horoscopes match.
           </div>
-          <Link to="/profile" style={{ color: "var(--vg-accent, #8B0A2E)", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>
+          <Link to="/profile" style={{ color: "var(--vg-accent, #0A6B34)", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>
             Add my Rasi &amp; Nakshatra →
           </Link>
         </div>
@@ -66,7 +66,7 @@ export default function PoruthamCard({ profileId }) {
     if (!MSG[data.reason]) return null;
     return (
       <div style={card}>
-        <div style={{ fontWeight: 700, color: "var(--vg-text, #2D1B1B)" }}>🔯 Porutham (Jathagam match)</div>
+        <div style={{ fontWeight: 700, color: "var(--vg-text, #161816)" }}>🔯 Porutham (Jathagam match)</div>
         <div style={{ fontSize: 14, color: "var(--vg-muted, #666)", marginTop: 4 }}>{MSG[data.reason]}</div>
       </div>
     );
@@ -76,7 +76,7 @@ export default function PoruthamCard({ profileId }) {
   return (
     <div style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <div style={{ fontWeight: 700, color: "var(--vg-text, #2D1B1B)" }}>🔯 Porutham (Jathagam match)</div>
+        <div style={{ fontWeight: 700, color: "var(--vg-text, #161816)" }}>🔯 Porutham (Jathagam match)</div>
         <div style={{ fontWeight: 800, color: v.color, fontSize: 18 }}>{data.score} / {data.total}</div>
       </div>
       <div style={{ color: v.color, fontWeight: 600, fontSize: 14, marginTop: 2 }}>{v.text} · {v.ta}</div>
@@ -91,7 +91,7 @@ export default function PoruthamCard({ profileId }) {
             border: `1px solid ${it.ok ? "rgba(22,163,74,0.35)" : "rgba(220,38,38,0.30)"}`,
           }}>
             <span style={{ fontWeight: 800, color: it.ok ? "#16a34a" : "#dc2626" }}>{it.ok ? "✓" : "✗"}</span>
-            <span style={{ fontSize: 13, color: "var(--vg-text, #2D1B1B)" }}>{it.en} <span style={{ color: "var(--vg-muted, #666)" }}>· {it.ta}</span></span>
+            <span style={{ fontSize: 13, color: "var(--vg-text, #161816)" }}>{it.en} <span style={{ color: "var(--vg-muted, #666)" }}>· {it.ta}</span></span>
           </div>
         ))}
       </div>
