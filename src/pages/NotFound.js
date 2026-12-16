@@ -12,7 +12,7 @@ const card = {
   backdropFilter: "blur(14px) saturate(160%)",
   border: "1px solid rgba(255, 255, 255, 0.75)",
   borderRadius: 20,
-  boxShadow: "0 8px 32px rgba(190, 24, 93, 0.12)",
+  boxShadow: "0 8px 32px rgba(10,107,52, 0.12)",
 };
 
 const btn = {
@@ -59,4 +59,4 @@ export default function NotFound() {
       </div>
     </div>
   );
-}
+            }
