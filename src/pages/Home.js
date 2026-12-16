@@ -3,13 +3,11 @@ import { useNavigate } from "react-router-dom";
 import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
 import {
-  PremiumHeader, PremiumStats, PremiumBanners, PremiumBrowse, PremiumFeatured,
-  PremiumRecommended, PremiumMatches, PremiumWhy, PremiumStories, PremiumSteps,
-  PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges, PremiumFooter,
-  PremiumLiveTicker, PremiumMuhurtham, PremiumRasi, PremiumThermometer,
-  PremiumRasiSummary, PremiumPoruthamCalc, PremiumVoiceIntro, PremiumSuccessReels,
-  PremiumMatchOfDay, PremiumMatchmakerChat,
+  PremiumHeader, PremiumStats, PremiumBanners, PremiumCommunity, PremiumCity, PremiumFeatured, PremiumRecommended, PremiumMatches,
+  PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges, PremiumFooter, PremiumPad,
+  PremiumLiveTicker, PremiumMuhurtham, PremiumRasi, PremiumThermometer, PremiumRasiSummary, PremiumMatchOfDay,
 } from "../components/HomePremium";
+import { orderedSectionIds, isSectionOn } from "../utils/homeSections";
 import { apiFetch } from "../utils/api";
 import { toast } from "../utils/toast";
 import { useBrand } from "../utils/brand";
@@ -17,6 +15,12 @@ import { useBrand } from "../utils/brand";
 const CACHE_KEY = "vivaha_home_settings_v1";
 const DEFAULT_HERO_IMAGE = "/deltawedds-hero.webp";
 const pickHeroImage = (v) => (!v || /images\.unsplash\.com/i.test(v) ? DEFAULT_HERO_IMAGE : v);
+
+const fmtCount = (n) => {
+  const v = Number(n) || 0;
+  if (v >= 1000) return `${String(Math.floor(v / 100) / 10).replace(/\.0$/, "")}K+`;
+  return String(v);
+};
 
 const DEFAULTS = {
   home_title: "Find Your Perfect Life Partner",
@@ -72,6 +76,8 @@ function Home() {
   const [userProfile, setUserProfile] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [sentIds, setSentIds] = useState([]);
+  const [liveStats, setLiveStats] = useState(null);
+  const [poruthamPick, setPoruthamPick] = useState(null);
 
   const [heroSearch, setHeroSearch] = useState({
     lookingFor: "female",
@@ -79,13 +85,6 @@ function Home() {
     location: "",
     community: "",
   });
-
-  // Merge brand name into settings for the header logo
-  const brandName = brand?.name || "Delaweededs";
-  const effectiveSettings = useMemo(
-    () => ({ ...settings, brand_name: settings.brand_name || brandName }),
-    [settings, brandName]
-  );
 
   const handleLike = async (profile) => {
     if (!currentUser) {
@@ -168,11 +167,19 @@ function Home() {
         }
 
         const settle = (r) => (r.status === "fulfilled" ? r.value : null);
-        const [settingsRes, featuredRes, storiesRes] = (await Promise.allSettled([
+        const [settingsRes, featuredRes, storiesRes, statsRes] = (await Promise.allSettled([
           apiFetch(`/settings?t=${Date.now()}`),
           apiFetch(`/profile/search`),
           apiFetch(`/success-stories`),
+          apiFetch(`/public-stats`),
         ])).map(settle);
+
+        if (statsRes && statsRes.ok) {
+          try {
+            const sd = await statsRes.json();
+            if (sd && typeof sd.members === "number") setLiveStats(sd);
+          } catch {}
+        }
 
         if (settingsRes && settingsRes.ok) {
           const data = await settingsRes.json();
@@ -216,6 +223,99 @@ function Home() {
   const myGender = ((userProfile && userProfile.gender) || "").toLowerCase();
   const searchGender = currentUser && myGender ? (myGender === "male" ? "female" : "male") : heroSearch.lookingFor;
 
+  // REAL 10-Porutham between the logged-in member and the top matches (picks the best score)
+  useEffect(() => {
+    let alive = true;
+    setPoruthamPick(null);
+    if (!currentUser || !userProfile || !userProfile.rasi || !userProfile.nakshatra) return undefined;
+    const seen = new Set();
+    const pool = [...recommendations, ...matches].filter((p) => p && p.id && !seen.has(p.id) && seen.add(p.id)).slice(0, 5);
+    if (pool.length === 0) return undefined;
+    (async () => {
+      const results = await Promise.allSettled(pool.map(async (p) => {
+        const r = await apiFetch(`/profile/porutham/${p.id}`);
+        if (!r.ok) return null;
+        const d = await r.json();
+        return d && d.available ? { profile: p, data: d } : null;
+      }));
+      const ok = results.map((r) => (r.status === "fulfilled" ? r.value : null)).filter(Boolean);
+      if (!alive || ok.length === 0) return;
+      ok.sort((a, b) => b.data.score - a.data.score);
+      setPoruthamPick(ok[0]);
+    })();
+    return () => { alive = false; };
+  }, [currentUser, userProfile, recommendations, matches]);
+
+  // Stats bar: live database counts (Admin → "Use Live Data") or the numbers the admin typed. Nothing else.
+  const statsItems = useMemo(() => {
+    if (settings.home_stats_live === "true" && liveStats) {
+      return [
+        { v: fmtCount(liveStats.members), l: "Members" },
+        { v: fmtCount(liveStats.verified), l: "Verified" },
+        { v: fmtCount(liveStats.stories), l: "Success Stories" },
+      ].filter((x) => x.v !== "0");
+    }
+    return [1, 2, 3, 4]
+      .map((i) => ({ v: String(settings[`home_stat${i}_v`] || "").trim(), l: String(settings[`home_stat${i}_l`] || "").trim() }))
+      .filter((x) => x.v && x.l);
+  }, [settings, liveStats]);
+
+  // Ticker: lines typed by the admin, otherwise real success stories / real member count
+  const tickerItems = useMemo(() => {
+    const lines = String(settings.home_ticker || "").split(/\r?\n/).map((t) => t.trim()).filter(Boolean).slice(0, 12);
+    if (lines.length > 0) return lines;
+    const out = [];
+    stories.slice(0, 4).forEach((s) => { if (s.couple_names) out.push(`💍 ${s.couple_names} found their match`); });
+    if (liveStats && liveStats.members > 0) out.push(`✨ ${fmtCount(liveStats.members)} members on ${brand.short || brand.name}`);
+    return out;
+  }, [settings.home_ticker, stories, liveStats, brand.short, brand.name]);
+
+  const motdMatch = poruthamPick ? poruthamPick.profile : (recommendations[0] || matches[0] || null);
+
+  const tv = (k, d) => { const v = String(settings[`home_t_${k}`] || "").trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : d; };
+  const pageBg = tv("bg", "#FBF9F4");
+  const pageInk = tv("ink", "#161816");
+  const themeVars = {
+    ...HOME_FIXED_VARS,
+    "--vg-text": pageInk,
+    "--vg-muted": tv("muted", HOME_FIXED_VARS["--vg-muted"]),
+    "--vg-accent": tv("brand", HOME_FIXED_VARS["--vg-accent"]),
+    "--vg-brand": tv("brand", HOME_FIXED_VARS["--vg-brand"]),
+    "--vg-bg-base": pageBg,
+  };
+
+  const sectionNodes = {
+    ticker: <PremiumLiveTicker items={tickerItems} />,
+    quick: <PremiumBanners isLoggedIn={!!currentUser} gender={searchGender} />,
+    stats: <PremiumStats items={statsItems} />,
+    muhurtham: <PremiumMuhurtham settings={settings} />,
+    ages: <PremiumAges gender={searchGender} />,
+    community: <PremiumCommunity communities={communities} settings={settings} gender={searchGender} />,
+    city: <PremiumCity settings={settings} gender={searchGender} />,
+    rasi: <PremiumRasi gender={searchGender} />,
+    recommended: <PremiumRecommended profiles={recommendations} />,
+    matches: (
+      <PremiumMatches
+        profiles={matches}
+        onLike={handleLike}
+        busyId={busyId}
+        sentIds={sentIds}
+        isLoggedIn={!!currentUser}
+        gender={searchGender}
+      />
+    ),
+    thermo: poruthamPick ? <PremiumThermometer data={poruthamPick.data} me={userProfile} partner={poruthamPick.profile} /> : null,
+    jathagam: <PremiumRasiSummary profile={userProfile} isLoggedIn={!!currentUser} />,
+    featured: <PremiumFeatured profiles={featured} gender={searchGender} />,
+    motd: currentUser && motdMatch ? (
+      <PremiumMatchOfDay me={userProfile} match={motdMatch} porutham={poruthamPick && poruthamPick.profile.id === motdMatch.id ? poruthamPick.data : null} onLike={handleLike} busyId={busyId} sentIds={sentIds} />
+    ) : null,
+    stories: <PremiumStories stories={stories} />,
+    trust: <PremiumWhy />,
+    steps: <PremiumSteps />,
+    cta: <PremiumCta isLoggedIn={!!currentUser} />,
+  };
+
   const handleHeroSearch = (e) => {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -239,51 +339,30 @@ function Home() {
         width: "100%",
         boxSizing: "border-box",
         fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-        color: "#161816",
-        backgroundColor: "#FBF9F4",
-        ...HOME_FIXED_VARS,
+        color: pageInk,
+        backgroundColor: pageBg,
+        ...themeVars,
       }}
     >
       <PremiumHeader
-        settings={effectiveSettings}
+        settings={{ ...settings, brand_name: brand.name }}
         heroImage={pickHeroImage(settings.home_hero_image)}
         heroSearch={heroSearch}
         setHeroSearch={setHeroSearch}
         onSearch={handleHeroSearch}
       />
-      <PremiumLiveTicker />
-      <PremiumBanners isLoggedIn={!!currentUser} gender={searchGender} />
-      {settings.home_show_stats !== "false" && <PremiumStats />}
-      <PremiumMuhurtham />
-      <PremiumAges gender={searchGender} />
-      <PremiumBrowse communities={communities} settings={effectiveSettings} gender={searchGender} />
-      <PremiumRasi gender={searchGender} />
-      <PremiumRecommended profiles={recommendations} />
-      <PremiumMatches
-        profiles={matches}
-        onLike={handleLike}
-        busyId={busyId}
-        sentIds={sentIds}
-        isLoggedIn={!!currentUser}
-        gender={searchGender}
-      />
-      <PremiumThermometer />
-      <PremiumRasiSummary />
-      <PremiumPoruthamCalc />
-      <PremiumFeatured profiles={featured} gender={searchGender} />
-      <PremiumVoiceIntro />
-      <PremiumSuccessReels />
-      <PremiumMatchOfDay />
-      <PremiumMatchmakerChat />
-      <PremiumWhy />
-      <PremiumStories stories={stories} />
-      <PremiumSteps />
-      <PremiumCta isLoggedIn={!!currentUser} />
-      <PremiumFooter isLoggedIn={!!currentUser} />
-      <PremiumFloatNotice settings={effectiveSettings} />
+      {orderedSectionIds(settings)
+        .filter((id) => isSectionOn(settings, id))
+        .map((id) => <React.Fragment key={id}>{sectionNodes[id] || null}</React.Fragment>)}
+      {isSectionOn(settings, "footer") && (
+        <PremiumFooter isLoggedIn={!!currentUser} name={brand.name} settings={settings} communities={communities} />
+      )}
+      <PremiumPad />
+      <PremiumFloatNotice settings={settings} />
       <PremiumTabBar isLoggedIn={!!currentUser} />
     </div>
   );
 }
 
 export default Home;
+  
