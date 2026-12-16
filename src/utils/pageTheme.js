@@ -1,3 +1,5 @@
+import { FORCED_THEME } from "./vgThemes";
+
 // 🛡️ Exporting CONFIGURABLE_PAGES so AdminSettings can use it
 export const CONFIGURABLE_PAGES = [
   { key: "home", label: "🏠 Home Page" },
@@ -36,7 +38,28 @@ const hexToRgba = (hex, alpha) => {
 
 export function getPageTheme(pageKey = "home") {
   const defaultTheme = DEFAULT_THEMES[pageKey] || DEFAULT_THEMES.home;
-  
+
+  // TEMPORARY LOCK: while the site theme is forced, ignore the per-page admin colours / glass settings
+  // and use the clean Home-page card look everywhere. (Unlock: FORCED_THEME = null in vgThemes.js)
+  if (FORCED_THEME) {
+    return {
+      ...defaultTheme,
+      bg: "transparent",
+      cardBg: "#ffffff",
+      cardBorder: "#EAE7DF",
+      cardRadius: 18,
+      cardShadow: 24,
+      isGlass: false,
+      glassStyles: {
+        background: "#ffffff",
+        backdropFilter: "none",
+        WebkitBackdropFilter: "none",
+        border: "1px solid #EAE7DF",
+        boxShadow: "0 6px 20px rgba(0, 0, 0, 0.05)",
+      },
+    };
+  }
+
   try {
     const raw = localStorage.getItem("vivaha_home_settings_v1");
     const settings = raw ? JSON.parse(raw) : {};
@@ -102,3 +125,4 @@ export function getCardStyle(theme) {
     padding: "24px",
   };
     }
+    
