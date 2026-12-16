@@ -166,7 +166,7 @@ function AdminAnalytics() {
         backgroundColor: [
           "#1e3a8a",
           "#2563eb",
-          "#db2777",
+          "#0A6B34",
           "#16a34a",
           "#f59e0b",
           "#dc2626",
@@ -201,7 +201,7 @@ function AdminAnalytics() {
           femaleUsers,
           Math.max(0, totalUsers - maleUsers - femaleUsers),
         ],
-        backgroundColor: ["#2563eb", "#db2777", "#6b7280"],
+        backgroundColor: ["#2563eb", "#0A6B34", "#6b7280"],
         borderWidth: 2,
         borderColor: "#fff",
       },
@@ -230,7 +230,7 @@ function AdminAnalytics() {
           goldCount,
           platinumCount,
         ],
-        backgroundColor: ["#e5e7eb", "#f59e0b", "#db2777"],
+        backgroundColor: ["#e5e7eb", "#f59e0b", "#0A6B34"],
         borderWidth: 2,
         borderColor: "#fff",
       },
@@ -243,7 +243,7 @@ function AdminAnalytics() {
       {
         label: "Users",
         data: Object.values(ageBuckets),
-        backgroundColor: "#8B0A2E",
+        backgroundColor: "#0A6B34",
         borderRadius: 6,
       },
     ],
@@ -257,7 +257,7 @@ function AdminAnalytics() {
         display: true,
         text: "Age Distribution",
         font: { size: 14, weight: "bold" },
-        color: "#8B0A2E",
+        color: "#0A6B34",
       },
     },
     scales: {
@@ -354,7 +354,7 @@ function AdminAnalytics() {
           ["🚀", "Boosted", boostedUsers, "#f59e0b"],
           ["⭐", "Active Subs", activeSubs, "#0891b2"],
           ["🥇", "Gold", goldCount, "#f59e0b"],
-          ["💎", "Platinum", platinumCount, "#db2777"],
+          ["💎", "Platinum", platinumCount, "#0A6B34"],
           ["💰", "MRR", `₹${mrr}`, "#16a34a"],
           ["📈", "Total Revenue", `₹${totalRevenue}`, "#16a34a"],
         ].map(([ic, lb, v, c]) => (
@@ -425,3 +425,4 @@ function AdminAnalytics() {
 }
 
 export default AdminAnalytics;
+        
