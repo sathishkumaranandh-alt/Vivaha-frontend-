@@ -86,20 +86,20 @@ function AdvancedSearch() {
   const S = {
     page: { maxWidth: "1300px", margin: "0 auto", padding: isMobile ? "16px" : "32px" },
     header: { marginBottom: "20px" },
-    h1: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "22px" : "28px", color: "#8B0A2E", marginBottom: "4px" },
-    sub: { color: "#8a6b6b", fontSize: "13px", margin: 0 },
+    h1: { fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "22px" : "28px", color: "#0A6B34", marginBottom: "4px" },
+    sub: { color: "#6B7169", fontSize: "13px", margin: 0 },
     layout: { display: isMobile ? "block" : "grid", gridTemplateColumns: isMobile ? undefined : "280px 1fr", gap: "24px" },
-    sidebar: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #f0e0e0", height: "fit-content", position: isMobile ? "static" : "sticky", top: "90px", marginBottom: isMobile ? "16px" : 0 },
-    card: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #f0e0e0" },
+    sidebar: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #EAE7DF", height: "fit-content", position: isMobile ? "static" : "sticky", top: "90px", marginBottom: isMobile ? "16px" : 0 },
+    card: { background: "white", borderRadius: "14px", padding: "20px", border: "1px solid #EAE7DF" },
     label: { display: "block", fontSize: "11px", fontWeight: 700, color: "#555", marginBottom: "6px", textTransform: "uppercase" },
-    input: { width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "13px", fontFamily: "inherit", outline: "none", background: "#FFF9F5", boxSizing: "border-box", marginBottom: "12px" },
+    input: { width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "13px", fontFamily: "inherit", outline: "none", background: "#FBF9F4", boxSizing: "border-box", marginBottom: "12px" },
     inputLocked: { width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e7eb", fontSize: "13px", fontFamily: "inherit", outline: "none", background: "#f9fafb", color: "#9ca3af", boxSizing: "border-box", marginBottom: "12px", cursor: "not-allowed" },
-    premiumBadge: { background: "linear-gradient(135deg, #D4A017, #b8860b)", color: "white", fontSize: "9px", padding: "2px 6px", borderRadius: "6px", fontWeight: 700, marginLeft: "6px" },
-    section: { marginBottom: "20px", paddingBottom: "16px", borderBottom: "1px solid #f0e0e0" },
-    sectionTitle: { fontSize: "12px", fontWeight: 800, color: "#8B0A2E", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "12px" },
-    searchBtn: { width: "100%", background: "#8B0A2E", color: "white", border: "none", padding: "14px", borderRadius: "10px", fontWeight: 700, fontSize: "14px", cursor: "pointer", fontFamily: "inherit", marginTop: "8px" },
-    upgradeBanner: { background: "linear-gradient(135deg, #FDF2F6, #FFF9F5)", border: "1px solid #f0e0e0", borderRadius: "12px", padding: "14px", marginBottom: "16px", fontSize: "12px", color: "#8a6b6b", lineHeight: 1.5 },
-    upgradeBtn: { display: "inline-block", marginTop: "8px", background: "linear-gradient(135deg, #D4A017, #b8860b)", color: "white", padding: "8px 16px", borderRadius: "8px", textDecoration: "none", fontWeight: 700, fontSize: "12px" },
+    premiumBadge: { background: "linear-gradient(135deg, #B8862B, #B8862B)", color: "white", fontSize: "9px", padding: "2px 6px", borderRadius: "6px", fontWeight: 700, marginLeft: "6px" },
+    section: { marginBottom: "20px", paddingBottom: "16px", borderBottom: "1px solid #EAE7DF" },
+    sectionTitle: { fontSize: "12px", fontWeight: 800, color: "#0A6B34", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "12px" },
+    searchBtn: { width: "100%", background: "#0A6B34", color: "white", border: "none", padding: "14px", borderRadius: "10px", fontWeight: 700, fontSize: "14px", cursor: "pointer", fontFamily: "inherit", marginTop: "8px" },
+    upgradeBanner: { background: "linear-gradient(135deg, #E8F5EE, #FBF9F4)", border: "1px solid #EAE7DF", borderRadius: "12px", padding: "14px", marginBottom: "16px", fontSize: "12px", color: "#6B7169", lineHeight: 1.5 },
+    upgradeBtn: { display: "inline-block", marginTop: "8px", background: "linear-gradient(135deg, #B8862B, #B8862B)", color: "white", padding: "8px 16px", borderRadius: "8px", textDecoration: "none", fontWeight: 700, fontSize: "12px" },
     grid: {
       display: "grid",
       gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(auto-fill, minmax(240px, 1fr))",
@@ -412,7 +412,7 @@ function AdvancedSearch() {
                     setFilters({ ...filters, has_horoscope: e.target.checked })
                   }
                   disabled={!canUseAdvanced}
-                  style={{ accentColor: "#8B0A2E" }}
+                  style={{ accentColor: "#0A6B34" }}
                 />
                 Has Horoscope Details
               </label>
@@ -437,7 +437,7 @@ function AdvancedSearch() {
                     setFilters({ ...filters, verified_only: e.target.checked })
                   }
                   disabled={!canUseAdvanced}
-                  style={{ accentColor: "#8B0A2E" }}
+                  style={{ accentColor: "#0A6B34" }}
                 />
                 Verified Profiles Only
               </label>
@@ -457,20 +457,20 @@ function AdvancedSearch() {
           {!searched ? (
             <div style={{ ...S.card, textAlign: "center", padding: "60px 20px" }}>
               <div style={{ fontSize: "50px", marginBottom: "12px" }}>🔎</div>
-              <h3 style={{ color: "#8B0A2E", marginBottom: "8px" }}>
+              <h3 style={{ color: "#0A6B34", marginBottom: "8px" }}>
                 Start Your Search
               </h3>
-              <p style={{ color: "#8a6b6b", fontSize: "13px" }}>
+              <p style={{ color: "#6B7169", fontSize: "13px" }}>
                 Adjust filters and click Search to find matches.
               </p>
             </div>
           ) : results.length === 0 ? (
             <div style={{ ...S.card, textAlign: "center", padding: "60px 20px" }}>
               <div style={{ fontSize: "50px", marginBottom: "12px" }}>😔</div>
-              <h3 style={{ color: "#8B0A2E", marginBottom: "8px" }}>
+              <h3 style={{ color: "#0A6B34", marginBottom: "8px" }}>
                 No matches found
               </h3>
-              <p style={{ color: "#8a6b6b", fontSize: "13px" }}>
+              <p style={{ color: "#6B7169", fontSize: "13px" }}>
                 Try loosening your filters.
               </p>
             </div>
@@ -480,7 +480,7 @@ function AdvancedSearch() {
                 style={{
                   marginBottom: "16px",
                   fontSize: "13px",
-                  color: "#8a6b6b",
+                  color: "#6B7169",
                 }}
               >
                 Found <strong>{results.length}</strong> profile
@@ -500,3 +500,4 @@ function AdvancedSearch() {
 }
 
 export default AdvancedSearch;
+           
