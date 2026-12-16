@@ -91,7 +91,7 @@ function InstallCard() {
       {expanded && (
         <div style={tooltipStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
-            <strong style={{ fontSize: "13px", color: "#8B0A2E" }}>
+            <strong style={{ fontSize: "13px", color: "#0A6B34" }}>
               📱 Install {brand.short}
             </strong>
             <button onClick={() => setExpanded(false)} style={tooltipCloseStyle} aria-label="Close">
@@ -139,11 +139,11 @@ const wrapperStyle = {
 
 const tooltipStyle = {
   background: "white",
-  border: "1px solid #f0e0e0",
+  border: "1px solid #EAE7DF",
   borderRadius: "12px",
   padding: "12px 14px",
   maxWidth: "260px",
-  boxShadow: "0 12px 32px rgba(139,10,46,0.2)",
+  boxShadow: "0 12px 32px rgba(10,107,52,0.2)",
   pointerEvents: "auto",
   animation: "slideUp 0.3s ease-out",
 };
@@ -151,7 +151,7 @@ const tooltipStyle = {
 const tooltipCloseStyle = {
   background: "transparent",
   border: "none",
-  color: "#8a6b6b",
+  color: "#6B7169",
   fontSize: "12px",
   cursor: "pointer",
   padding: 0,
@@ -169,8 +169,8 @@ const pillBtnStyle = {
   display: "flex",
   alignItems: "center",
   gap: "8px",
-  background: "linear-gradient(135deg, #8B0A2E, #a01438)",
-  color: "#D4A017",
+  background: "linear-gradient(135deg, #0A6B34, #05451F)",
+  color: "#B8862B",
   border: "none",
   padding: "12px 18px",
   borderRadius: "30px",
@@ -178,7 +178,7 @@ const pillBtnStyle = {
   fontSize: "13px",
   cursor: "pointer",
   fontFamily: "inherit",
-  boxShadow: "0 8px 24px rgba(139,10,46,0.4)",
+  boxShadow: "0 8px 24px rgba(10,107,52,0.4)",
   letterSpacing: "0.3px",
 };
 
@@ -187,8 +187,8 @@ const pillCloseStyle = {
   top: "-6px",
   left: "-6px",
   background: "white",
-  border: "1px solid #f0e0e0",
-  color: "#8a6b6b",
+  border: "1px solid #EAE7DF",
+  color: "#6B7169",
   width: "22px",
   height: "22px",
   borderRadius: "50%",
