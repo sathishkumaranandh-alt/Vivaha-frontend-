@@ -128,9 +128,9 @@ function HeroProfileSlider({ profiles, isMobile = false }) {
                   aspectRatio: "3 / 4",
                   borderRadius: "20px",
                   overflow: "hidden",
-                  background: "linear-gradient(135deg, #FDF2F6, #f8d0dd)",
+                  background: "linear-gradient(135deg, #E8F5EE, #EAE7DF)",
                   boxShadow: isActive
-                    ? "0 20px 50px rgba(139,10,46,0.28)"
+                    ? "0 20px 50px rgba(10,107,52,0.28)"
                     : "0 8px 20px rgba(0,0,0,0.08)",
                   transition: "box-shadow 0.4s ease",
                 }}
@@ -185,7 +185,7 @@ function HeroProfileSlider({ profiles, isMobile = false }) {
                         gap: "4px",
                         fontSize: "11px",
                         fontWeight: 800,
-                        color: "#8B0A2E",
+                        color: "#0A6B34",
                       }}
                     >
                       <span style={{ fontSize: "24px" }}>🔒</span>
@@ -274,4 +274,5 @@ function HeroProfileSlider({ profiles, isMobile = false }) {
 }
 
 export default HeroProfileSlider;
-        
+
+    
