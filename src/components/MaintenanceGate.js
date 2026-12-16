@@ -52,7 +52,7 @@ export default function MaintenanceGate({ children }) {
       <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 16px" }}>
         <div style={{ maxWidth: 460, textAlign: "center", padding: "36px 24px", borderRadius: 22, background: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.85)", boxShadow: "0 10px 40px rgba(0,0,0,0.08)" }}>
           <div style={{ fontSize: 54, marginBottom: 10 }}>🛠️</div>
-          <h2 style={{ margin: "0 0 10px", color: "var(--vg-text, #2D1B1B)" }}>We'll be back soon</h2>
+          <h2 style={{ margin: "0 0 10px", color: "var(--vg-text, #161816)" }}>We'll be back soon</h2>
           <p style={{ margin: "0 0 8px", color: "var(--vg-muted, #666)", lineHeight: 1.6 }}>
             {message || "We are doing some maintenance to make the site better. Please check back in a little while."}
           </p>
@@ -65,4 +65,5 @@ export default function MaintenanceGate({ children }) {
   }
 
   return children;
-}
+    }
+              
