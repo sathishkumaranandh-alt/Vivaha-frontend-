@@ -81,14 +81,14 @@ function PWAInstallPrompt() {
         left: "16px",
         right: "16px",
         zIndex: 99999,
-        background: "rgba(139, 10, 46, 0.62)",
+        background: "rgba(10,107,52, 0.62)",
         backdropFilter: "blur(14px)",
         WebkitBackdropFilter: "blur(14px)",
         border: "1px solid rgba(255,255,255,0.25)",
         color: "white",
         borderRadius: "20px",
         padding: "16px 18px",
-        boxShadow: "0 20px 50px rgba(139,10,46,0.5)",
+        boxShadow: "0 20px 50px rgba(10,107,52,0.5)",
         display: "flex",
         alignItems: "center",
         gap: "14px",
@@ -150,8 +150,8 @@ function PWAInstallPrompt() {
       <button
         onClick={handleInstall}
         style={{
-          background: "linear-gradient(135deg, #D4A017, #b8860b)",
-          color: "#8B0A2E",
+          background: "linear-gradient(135deg, #B8862B, #B8862B)",
+          color: "#0A6B34",
           border: "none",
           padding: "10px 16px",
           borderRadius: "10px",
@@ -194,4 +194,5 @@ function PWAInstallPrompt() {
 }
 
 export default PWAInstallPrompt;
-            
+
+      
