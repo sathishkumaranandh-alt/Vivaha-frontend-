@@ -268,7 +268,7 @@ function DetailRow({ label, value }) {
   return (
     <div style={detailRowStyle}>
       <span style={{ color: "#666", fontSize: "14px" }}>{label}</span>
-      <span style={{ color: "#1e3a8a", fontWeight: "600", fontSize: "14px" }}>
+      <span style={{ color: "#0A6B34", fontWeight: "600", fontSize: "14px" }}>
         {value}
       </span>
     </div>
@@ -299,7 +299,7 @@ const headerStyle = {
 };
 
 const titleStyle = {
-  color: "#1e3a8a",
+  color: "#0A6B34",
   fontSize: "28px",
   margin: "0 0 4px 0",
 };
@@ -344,18 +344,18 @@ const detailRowStyle = {
   display: "flex",
   justifyContent: "space-between",
   padding: "10px 0",
-  borderBottom: "1px solid #f3f4f6",
+  borderBottom: "1px solid #F4F2EE",
 };
 
 const featuresSectionStyle = {
   padding: "20px 24px",
   background: "#f9fafb",
-  borderTop: "1px solid #e5e7eb",
+  borderTop: "1px solid #EAE7DF",
 };
 
 const featuresTitleStyle = {
   margin: "0 0 12px 0",
-  color: "#1e3a8a",
+  color: "#0A6B34",
   fontSize: "16px",
 };
 
@@ -381,7 +381,7 @@ const checkIconStyle = {
 
 const actionsStyle = {
   padding: "20px 24px",
-  borderTop: "1px solid #e5e7eb",
+  borderTop: "1px solid #EAE7DF",
   display: "flex",
   gap: "12px",
   flexWrap: "wrap",
@@ -390,7 +390,7 @@ const actionsStyle = {
 const primaryBtnStyle = {
   flex: 1,
   minWidth: "150px",
-  background: "#1e3a8a",
+  background: "#0A6B34",
   color: "white",
   padding: "12px 20px",
   borderRadius: "8px",
