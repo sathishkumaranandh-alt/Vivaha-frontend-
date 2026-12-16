@@ -55,7 +55,7 @@ function ProfileAnalytics({ userId, isMobile }) {
   const statCards = [
     { label: "Profile Views", value: stats.totalViews, icon: "👀", color: "#3b82f6" },
     { label: "Unique Visitors", value: stats.uniqueViewers, icon: "👥", color: "#8b5cf6" },
-    { label: "Interests Received", value: stats.interestsReceived, icon: "💌", color: "#ec4899" },
+    { label: "Interests Received", value: stats.interestsReceived, icon: "💌", color: "#0A6B34" },
     { label: "Mutual Matches", value: stats.interestsAccepted, icon: "💕", color: "#16a34a" },
     { label: "Times Shortlisted", value: stats.shortlisted, icon: "⭐", color: "#f59e0b" },
   ];
@@ -176,7 +176,7 @@ function ProfileAnalytics({ userId, isMobile }) {
                       width: "60px",
                       height: "60px",
                       borderRadius: "50%",
-                      background: "linear-gradient(135deg, #FDF2F6, #f8d0dd)",
+                      background: "linear-gradient(135deg, #E8F5EE, #EAE7DF)",
                       margin: "0 auto 6px",
                       overflow: "hidden",
                       display: "flex",
@@ -200,7 +200,7 @@ function ProfileAnalytics({ userId, isMobile }) {
                         }}
                         onError={(e) => {
                           // 🛡️ SECURITY FIX: Replaced innerHTML with standard fallback URL
-                          e.target.src = initialsAvatar(initial, "#FDF2F6", "#8B0A2E");
+                          e.target.src = initialsAvatar(initial, "#E8F5EE", "#0A6B34");
                         }}
                       />
                     ) : (
@@ -248,7 +248,7 @@ function ProfileAnalytics({ userId, isMobile }) {
       {/* Tip */}
       <div
         style={{
-          background: "#FFF9F5",
+          background: "#FBF9F4",
           border: `1px dashed ${pageTheme.cardBorder}`,
           borderRadius: "10px",
           padding: "10px 14px",
@@ -270,4 +270,5 @@ function ProfileAnalytics({ userId, isMobile }) {
 }
 
 export default ProfileAnalytics;
-    
+
+         
