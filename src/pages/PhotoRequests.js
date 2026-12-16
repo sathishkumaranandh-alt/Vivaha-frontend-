@@ -58,32 +58,32 @@ function PhotoRequests() {
       <BackButton />
 
       <div style={{ marginBottom: "24px" }}>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "22px" : "28px", color: "#8B0A2E", marginBottom: "4px" }}>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? "22px" : "28px", color: "#0A6B34", marginBottom: "4px" }}>
           📩 Photo Access Requests
         </h1>
-        <p style={{ color: "#8a6b6b", fontSize: "13px", margin: 0 }}>
+        <p style={{ color: "#6B7169", fontSize: "13px", margin: 0 }}>
           Approve or deny requests from members who want to view your photos
         </p>
       </div>
 
       {requests.length === 0 ? (
-        <div style={{ background: "white", borderRadius: "14px", padding: "60px 20px", textAlign: "center", border: "1px solid #f0e0e0" }}>
+        <div style={{ background: "white", borderRadius: "14px", padding: "60px 20px", textAlign: "center", border: "1px solid #EAE7DF" }}>
           <div style={{ fontSize: "50px", marginBottom: "12px" }}>📭</div>
-          <h3 style={{ color: "#8B0A2E", marginBottom: "8px" }}>No pending requests</h3>
-          <p style={{ color: "#8a6b6b", fontSize: "13px", margin: 0 }}>
+          <h3 style={{ color: "#0A6B34", marginBottom: "8px" }}>No pending requests</h3>
+          <p style={{ color: "#6B7169", fontSize: "13px", margin: 0 }}>
             When someone requests to view your photos, they'll appear here.
           </p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           {requests.map((r) => (
-            <div key={r.id} style={{ background: "white", borderRadius: "14px", padding: "16px", border: "1px solid #f0e0e0", display: "flex", gap: "14px", alignItems: "center", flexWrap: "wrap" }}>
-              <div style={{ width: "60px", height: "60px", borderRadius: "50%", background: "linear-gradient(135deg, #FDF2F6, #f8d0dd)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "26px", flexShrink: 0, overflow: "hidden" }}>
+            <div key={r.id} style={{ background: "white", borderRadius: "14px", padding: "16px", border: "1px solid #EAE7DF", display: "flex", gap: "14px", alignItems: "center", flexWrap: "wrap" }}>
+              <div style={{ width: "60px", height: "60px", borderRadius: "50%", background: "linear-gradient(135deg, #E8F5EE, #EAE7DF)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "26px", flexShrink: 0, overflow: "hidden" }}>
                 {r.requester?.photo_url ? <img src={r.requester.photo_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "👤"}
               </div>
               <div style={{ flex: 1, minWidth: "180px" }}>
-                <div style={{ fontSize: "15px", fontWeight: 700, color: "#8B0A2E", marginBottom: "2px" }}>{r.requester?.name || "Someone"}</div>
-                <div style={{ fontSize: "12px", color: "#8a6b6b" }}>
+                <div style={{ fontSize: "15px", fontWeight: 700, color: "#0A6B34", marginBottom: "2px" }}>{r.requester?.name || "Someone"}</div>
+                <div style={{ fontSize: "12px", color: "#6B7169" }}>
                   {r.requester?.age ? `${r.requester.age} yrs` : ""}{r.requester?.age && r.requester?.location ? " • " : ""}{r.requester?.location || ""}
                 </div>
                 <div style={{ fontSize: "10px", color: "#aaa", marginTop: "4px" }}>
@@ -107,3 +107,4 @@ function PhotoRequests() {
 }
 
 export default PhotoRequests;
+  
