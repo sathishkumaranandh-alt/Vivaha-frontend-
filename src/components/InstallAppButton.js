@@ -68,11 +68,11 @@ function InstallAppButton({ variant = "card" }) {
       {variant === "card" && (
         <div
           style={{
-            background: "linear-gradient(135deg, #8B0A2E 0%, #6B0722 50%, #8B0A2E 100%)",
+            background: "linear-gradient(135deg, #0A6B34 0%, #6B0722 50%, #0A6B34 100%)",
             borderRadius: "18px",
             padding: "20px",
             color: "white",
-            boxShadow: "0 12px 32px rgba(139,10,46,0.35)",
+            boxShadow: "0 12px 32px rgba(10,107,52,0.35)",
             display: "flex",
             alignItems: "center",
             gap: "16px",
@@ -130,8 +130,8 @@ function InstallAppButton({ variant = "card" }) {
           <button
             onClick={handleInstall}
             style={{
-              background: "linear-gradient(135deg, #D4A017, #b8860b)",
-              color: "#8B0A2E",
+              background: "linear-gradient(135deg, #B8862B, #B8862B)",
+              color: "#0A6B34",
               border: "none",
               padding: "12px 22px",
               borderRadius: "12px",
@@ -168,7 +168,7 @@ function InstallAppButton({ variant = "card" }) {
         <button
           onClick={handleInstall}
           style={{
-            background: "linear-gradient(135deg, #8B0A2E, #a01438)",
+            background: "linear-gradient(135deg, #0A6B34, #05451F)",
             color: "white",
             border: "none",
             padding: "8px 16px",
@@ -180,7 +180,7 @@ function InstallAppButton({ variant = "card" }) {
             display: "inline-flex",
             alignItems: "center",
             gap: "6px",
-            boxShadow: "0 4px 14px rgba(139,10,46,0.3)",
+            boxShadow: "0 4px 14px rgba(10,107,52,0.3)",
           }}
         >
           📱 Install App
@@ -225,13 +225,13 @@ function InstallAppButton({ variant = "card" }) {
                 width: "72px",
                 height: "72px",
                 borderRadius: "18px",
-                background: "linear-gradient(135deg, #8B0A2E, #6B0722)",
+                background: "linear-gradient(135deg, #0A6B34, #6B0722)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: "38px",
                 margin: "0 auto 16px",
-                boxShadow: "0 10px 24px rgba(139,10,46,0.35)",
+                boxShadow: "0 10px 24px rgba(10,107,52,0.35)",
               }}
             >
               💍
@@ -239,7 +239,7 @@ function InstallAppButton({ variant = "card" }) {
 
             <h3
               style={{
-                color: "#8B0A2E",
+                color: "#0A6B34",
                 fontFamily: "'Playfair Display', serif",
                 fontSize: "22px",
                 marginBottom: "6px",
@@ -270,10 +270,10 @@ function InstallAppButton({ variant = "card" }) {
                   display: "flex",
                   gap: "14px",
                   padding: "14px",
-                  background: "#FDF2F6",
+                  background: "#E8F5EE",
                   borderRadius: "14px",
                   marginBottom: "10px",
-                  border: "1.5px solid #f0d0da",
+                  border: "1.5px solid #EAE7DF",
                 }}
               >
                 <div
@@ -281,7 +281,7 @@ function InstallAppButton({ variant = "card" }) {
                     width: "36px",
                     height: "36px",
                     borderRadius: "50%",
-                    background: "#8B0A2E",
+                    background: "#0A6B34",
                     color: "white",
                     display: "flex",
                     alignItems: "center",
@@ -294,7 +294,7 @@ function InstallAppButton({ variant = "card" }) {
                   1
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: "14px", fontWeight: 800, color: "#8B0A2E", marginBottom: "4px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 800, color: "#0A6B34", marginBottom: "4px" }}>
                     Tap the Share button
                   </div>
                   <div style={{ fontSize: "12px", color: "#666", lineHeight: 1.5 }}>
@@ -327,10 +327,10 @@ function InstallAppButton({ variant = "card" }) {
                   display: "flex",
                   gap: "14px",
                   padding: "14px",
-                  background: "#FDF2F6",
+                  background: "#E8F5EE",
                   borderRadius: "14px",
                   marginBottom: "10px",
-                  border: "1.5px solid #f0d0da",
+                  border: "1.5px solid #EAE7DF",
                 }}
               >
                 <div
@@ -338,7 +338,7 @@ function InstallAppButton({ variant = "card" }) {
                     width: "36px",
                     height: "36px",
                     borderRadius: "50%",
-                    background: "#8B0A2E",
+                    background: "#0A6B34",
                     color: "white",
                     display: "flex",
                     alignItems: "center",
@@ -351,12 +351,12 @@ function InstallAppButton({ variant = "card" }) {
                   2
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: "14px", fontWeight: 800, color: "#8B0A2E", marginBottom: "4px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 800, color: "#0A6B34", marginBottom: "4px" }}>
                     Scroll & tap "Add to Home Screen"
                   </div>
                   <div style={{ fontSize: "12px", color: "#666", lineHeight: 1.5 }}>
                     Menu la keezha scroll pannunga,{" "}
-                    <strong style={{ color: "#8B0A2E" }}>Add to Home Screen</strong> nu option irukkum
+                    <strong style={{ color: "#0A6B34" }}>Add to Home Screen</strong> nu option irukkum
                   </div>
                 </div>
               </div>
@@ -367,9 +367,9 @@ function InstallAppButton({ variant = "card" }) {
                   display: "flex",
                   gap: "14px",
                   padding: "14px",
-                  background: "#FDF2F6",
+                  background: "#E8F5EE",
                   borderRadius: "14px",
-                  border: "1.5px solid #f0d0da",
+                  border: "1.5px solid #EAE7DF",
                 }}
               >
                 <div
@@ -377,7 +377,7 @@ function InstallAppButton({ variant = "card" }) {
                     width: "36px",
                     height: "36px",
                     borderRadius: "50%",
-                    background: "#8B0A2E",
+                    background: "#0A6B34",
                     color: "white",
                     display: "flex",
                     alignItems: "center",
@@ -390,12 +390,12 @@ function InstallAppButton({ variant = "card" }) {
                   3
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: "14px", fontWeight: 800, color: "#8B0A2E", marginBottom: "4px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 800, color: "#0A6B34", marginBottom: "4px" }}>
                     Tap "Add"
                   </div>
                   <div style={{ fontSize: "12px", color: "#666", lineHeight: 1.5 }}>
                     Top-right corner la{" "}
-                    <strong style={{ color: "#8B0A2E" }}>Add</strong> button click pannunga
+                    <strong style={{ color: "#0A6B34" }}>Add</strong> button click pannunga
                   </div>
                 </div>
               </div>
@@ -406,7 +406,7 @@ function InstallAppButton({ variant = "card" }) {
               onClick={() => setShowIOSModal(false)}
               style={{
                 width: "100%",
-                background: "linear-gradient(135deg, #8B0A2E, #a01438)",
+                background: "linear-gradient(135deg, #0A6B34, #05451F)",
                 color: "white",
                 border: "none",
                 padding: "14px",
@@ -415,7 +415,7 @@ function InstallAppButton({ variant = "card" }) {
                 fontWeight: 800,
                 cursor: "pointer",
                 fontFamily: "inherit",
-                boxShadow: "0 6px 18px rgba(139,10,46,0.4)",
+                boxShadow: "0 6px 18px rgba(10,107,52,0.4)",
               }}
             >
               Got it! ✓
@@ -440,4 +440,5 @@ function InstallAppButton({ variant = "card" }) {
 }
 
 export default InstallAppButton;
+
               
