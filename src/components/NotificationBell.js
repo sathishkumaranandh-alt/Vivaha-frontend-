@@ -169,7 +169,7 @@ function NotificationBell() {
             background: "white",
             borderRadius: "16px",
             boxShadow: "0 10px 40px rgba(0,0,0,0.25)",
-            border: "1px solid #f0e0e0",
+            border: "1px solid #EAE7DF",
             zIndex: 999999,
             overflow: "hidden",
           }}
@@ -181,15 +181,15 @@ function NotificationBell() {
               justifyContent: "space-between",
               alignItems: "center",
               padding: "14px 16px",
-              borderBottom: "1px solid #f0e0e0",
-              background: "#FFF9F5",
+              borderBottom: "1px solid #EAE7DF",
+              background: "#FBF9F4",
             }}
           >
             <h4
               style={{
                 margin: 0,
                 fontSize: "14px",
-                color: "#8B0A2E",
+                color: "#0A6B34",
                 fontWeight: 700,
               }}
             >
@@ -202,7 +202,7 @@ function NotificationBell() {
                 style={{
                   background: "none",
                   border: "none",
-                  color: "#8B0A2E",
+                  color: "#0A6B34",
                   fontSize: "11px",
                   fontWeight: 700,
                   cursor: "pointer",
@@ -221,7 +221,7 @@ function NotificationBell() {
                 style={{
                   padding: "40px 20px",
                   textAlign: "center",
-                  color: "#8a6b6b",
+                  color: "#6B7169",
                   fontSize: "13px",
                 }}
               >
@@ -236,7 +236,7 @@ function NotificationBell() {
                   style={{
                     padding: "12px 16px",
                     borderBottom: "1px solid #f9f9f9",
-                    background: n.is_read ? "white" : "#FDF2F6",
+                    background: n.is_read ? "white" : "#E8F5EE",
                     cursor: "pointer",
                     position: "relative",
                     transition: "background 0.2s ease",
@@ -257,7 +257,7 @@ function NotificationBell() {
                       justifyContent: "center",
                       background: n.is_read
                         ? "#f9f9f9"
-                        : "rgba(139,10,46,0.08)",
+                        : "rgba(10,107,52,0.08)",
                       borderRadius: "50%",
                     }}
                   >
@@ -270,7 +270,7 @@ function NotificationBell() {
                       style={{
                         fontSize: "13px",
                         fontWeight: 700,
-                        color: "#2D1B1B",
+                        color: "#161816",
                         marginBottom: "2px",
                         paddingRight: n.is_read ? 0 : "16px",
                       }}
@@ -281,7 +281,7 @@ function NotificationBell() {
                       <div
                         style={{
                           fontSize: "12px",
-                          color: "#8a6b6b",
+                          color: "#6B7169",
                           marginBottom: "4px",
                           lineHeight: 1.4,
                         }}
@@ -340,3 +340,4 @@ function formatTime(ts) {
 }
 
 export default NotificationBell;
+      
