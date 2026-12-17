@@ -67,7 +67,7 @@ export default function AiChat() {
       if (!res.ok) {
         setMsgs([...next, { role: "assistant", content: (ERR[d.error] || ERR.ai_failed) + (d.reason ? `\n(${d.reason})` : ""), error: true }]);
       } else {
-        setMsgs([...next, { role: "assistant", content: d.reply, profiles: d.profiles || [] }]);
+        setMsgs([...next, { role: "assistant", content: d.reply, profiles: d.profiles || [], suggestions: d.suggestions || [] }]);
       }
     } catch {
       setMsgs([...next, { role: "assistant", content: ERR.ai_failed, error: true }]);
@@ -126,11 +126,11 @@ export default function AiChat() {
                 {busy ? <div style={{ alignSelf: "flex-start", fontSize: 12, color: "#6B7169" }}>Thinking…</div> : null}
                 <div ref={endRef} />
               </div>
-              {msgs.length === 0 ? (
+              {(() => { const lastM = msgs[msgs.length - 1]; const chips = msgs.length === 0 ? QUICK : ((!busy && lastM && lastM.suggestions) || []); return chips.length > 0 ? (
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "0 14px 8px" }}>
-                  {QUICK.map((q) => <button key={q} type="button" onClick={() => send(q)} style={{ padding: "6px 11px", borderRadius: 999, border: "1px solid #0A6B34", background: "#fff", color: "#0A6B34", fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}>{q}</button>)}
+                  {chips.map((q) => <button key={q} type="button" onClick={() => send(q)} style={{ padding: "6px 11px", borderRadius: 999, border: "1px solid #0A6B34", background: "#fff", color: "#0A6B34", fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}>{q}</button>)}
                 </div>
-              ) : null}
+              ) : null; })()}
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderTop: "1px solid #EAE7DF", background: "#fff" }}>
                 <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); send(text); } }} placeholder="Type your question…" maxLength={500} style={{ flex: "1 1 0", minWidth: 0, width: "auto", boxSizing: "border-box", height: 42, borderRadius: 999, border: "1px solid #EAE7DF", padding: "0 14px", fontSize: 14, fontFamily: "inherit", outline: "none", background: "#fff", color: "#161816" }} />
                 <button type="button" onClick={() => send(text)} disabled={busy || !text.trim()} style={{ flex: "0 0 62px", width: 62, height: 42, borderRadius: 999, border: 0, background: "#0A6B34", color: "#fff", fontWeight: 800, cursor: busy ? "not-allowed" : "pointer", opacity: busy || !text.trim() ? 0.6 : 1 }}>Send</button>
@@ -142,4 +142,4 @@ export default function AiChat() {
     </>
   );
       }
-      
+    
