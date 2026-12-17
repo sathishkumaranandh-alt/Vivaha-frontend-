@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiFetch } from "../utils/api";
 
 const G = "#0A6B34", BORDER = "#EAE7DF";
@@ -7,11 +8,62 @@ const inp = { width: "100%", boxSizing: "border-box", height: 42, borderRadius: 
 const btn = (bg = G, fg = "#fff") => ({ border: 0, background: bg, color: fg, fontWeight: 800, borderRadius: 999, padding: "8px 13px", cursor: "pointer", fontFamily: "inherit", fontSize: 12 });
 const EMPTY = { name: "", email: "", password: "", mobile: "", max_profiles: "", note: "" };
 
+
+const RULES = [["create_profiles", "➕ Create profiles"], ["edit_profiles", "✏️ Edit profiles & photos"], ["delete_profiles", "🗑 Delete profiles"], ["chat", "💬 Chat as profile"], ["interests", "💌 Send / answer interests"], ["search", "🔍 Search members"]];
+const PERMS = [["can_view_paid_profiles", "⭐ View paid-member profiles"], ["contact_access", "📱 See contact numbers"], ["see_full_photo", "🖼 See full photos (no blur)"], ["advanced_search", "🔎 Advanced search"], ["see_horoscope", "🔯 See horoscope"], ["see_income", "💰 See income"], ["see_dob", "🎂 See date of birth"], ["unlimited_chat", "♾ Unlimited chat"], ["interest_to_anyone", "🌐 Interest to any community"], ["see_visitors", "👀 See visitors"]];
+
+function RulesPanel({ agent, onDone }) {
+  const [d, setD] = useState(null);
+  const [plan, setPlan] = useState("");
+  const [days, setDays] = useState("");
+  const [note, setNote] = useState("");
+  const load = useCallback(async () => {
+    const r = await apiFetch(`/agent/admin/agents/${agent.id}/rules`); const j = await r.json();
+    if (r.ok) { setD(j); setPlan((j.plans[0] || {}).name || ""); } else setNote(j.error || "Could not load");
+  }, [agent.id]);
+  useEffect(() => { load(); }, [load]);
+  if (!d) return <div style={{ marginTop: 10, fontSize: 12 }}>{note || "Loading…"}</div>;
+  const tog = (grp, k) => setD((x) => ({ ...x, [grp]: { ...x[grp], [k]: !x[grp][k] } }));
+  const save = async () => {
+    const r = await apiFetch(`/agent/admin/agents/${agent.id}/rules`, { method: "PUT", body: JSON.stringify({ rules: d.rules, perms: d.perms }) });
+    setNote(r.ok ? "Saved ✅" : "Save failed"); if (r.ok) onDone();
+  };
+  const give = async () => {
+    const r = await apiFetch(`/agent/admin/grant-plan/${agent.id}`, { method: "POST", body: JSON.stringify({ plan, days: days ? Number(days) : null }) });
+    const j = await r.json().catch(() => ({})); setNote(r.ok ? (j.message || "Plan given ✅") : (j.error || "Failed")); if (r.ok) load();
+  };
+  const remove = async () => { const r = await apiFetch(`/agent/admin/grant-plan/${agent.id}`, { method: "DELETE" }); setNote(r.ok ? "Plan removed" : "Failed"); if (r.ok) load(); };
+  const chk = (grp, [k, l]) => (
+    <label key={k} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, padding: "5px 0" }}>
+      <input type="checkbox" checked={!!d[grp][k]} onChange={() => tog(grp, k)} style={{ width: 18, height: 18, accentColor: G }} /> {l}
+    </label>
+  );
+  return (
+    <div style={{ marginTop: 10, borderTop: `1px dashed ${BORDER}`, paddingTop: 10 }}>
+      <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>What can this agent do?</div>
+      {RULES.map((x) => chk("rules", x))}
+      <div style={{ fontWeight: 800, fontSize: 13, margin: "10px 0 4px" }}>What can their profiles see? (same as a member plan)</div>
+      {PERMS.map((x) => chk("perms", x))}
+      <button type="button" style={{ ...btn(), marginTop: 8 }} onClick={save}>💾 Save rules</button>
+      <div style={{ fontWeight: 800, fontSize: 13, margin: "14px 0 4px" }}>Paid plan {d.plan ? <span style={{ color: G }}>· now: {d.plan.plan} till {String(d.plan.expires_at).slice(0, 10)}</span> : <span style={{ color: "#6B7169" }}>· now: Free</span>}</div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <select style={{ ...inp, width: "auto", height: 38 }} value={plan} onChange={(e) => setPlan(e.target.value)}>{d.plans.map((p) => <option key={p.name}>{p.name}</option>)}</select>
+        <input style={{ ...inp, width: 110, height: 38 }} inputMode="numeric" placeholder="Days" value={days} onChange={(e) => setDays(e.target.value)} />
+        <button type="button" style={btn()} onClick={give}>🎁 Give plan</button>
+        {d.plan ? <button type="button" style={btn("#fff", "#991B1B")} onClick={remove}>Remove</button> : null}
+      </div>
+      <div style={{ fontSize: 11, color: "#6B7169", marginTop: 6 }}>Agent's plan + permissions also apply to every profile they manage. <Link to={`/admin-user-permissions/${agent.id}`} style={{ color: G, fontWeight: 700 }}>Full permission page →</Link></div>
+      {note ? <div style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: note.includes("fail") || note.includes("Fail") ? "#991B1B" : G }}>{note}</div> : null}
+    </div>
+  );
+}
+
 export default function AdminAgents() {
   const [agents, setAgents] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState({ t: "", ok: true });
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(null);
 
   const load = useCallback(async () => {
     try { const r = await apiFetch("/agent/admin/agents"); const d = await r.json(); if (r.ok) setAgents(d.agents || []); else setMsg({ t: d.error || "Could not load", ok: false }); }
@@ -57,13 +109,16 @@ export default function AdminAgents() {
               <div style={{ fontSize: 12, color: "#6B7169" }}>{a.email}{a.mobile ? ` · ${a.mobile}` : ""}</div>
               <div style={{ fontSize: 12, marginTop: 4 }}>👥 {a.profiles} profiles{a.agent_max_profiles ? ` / limit ${a.agent_max_profiles}` : " (no limit)"}{a.agent_note ? ` · ${a.agent_note}` : ""}</div>
               <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+                <button type="button" style={btn()} onClick={() => setOpen(open === a.id ? null : a.id)}>{open === a.id ? "Close" : "⚙ Rules & plan"}</button>
                 <button type="button" style={btn()} onClick={() => changeLimit(a)}>Set limit</button>
                 <button type="button" style={btn(a.is_suspended ? G : "#fff", a.is_suspended ? "#fff" : "#991B1B")} onClick={() => patch(a, { is_suspended: !a.is_suspended })}>{a.is_suspended ? "Unsuspend" : "Suspend"}</button>
               </div>
+              {open === a.id ? <RulesPanel agent={a} onDone={load} /> : null}
             </div>
           ))}
         </div>
       </div>
     </div>
   );
-}
+               }
+  
