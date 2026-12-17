@@ -1,4 +1,4 @@
-import supabase from "../supabaseClient";
+import supabase, { getActAs } from "../supabaseClient";
 
 const BACKEND_URL =
   process.env.REACT_APP_BACKEND_URL || "https://vivah-2rc8.onrender.com";
@@ -51,6 +51,10 @@ async function apiFetchRaw(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
+  // 🤝 Agent working as one of their managed profiles
+  const act = getActAs();
+  if (act && act.id && !String(path).startsWith("/agent")) headers["X-Act-As"] = act.id;
+
   const url = path.startsWith("http") ? path : `${BACKEND_URL}${path}`;
 
   try {
@@ -98,4 +102,4 @@ export async function adminApiFetch(path, options = {}) {
 }
 
 export default apiFetch;
-        
+
