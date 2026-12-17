@@ -27,6 +27,7 @@ export default function AiChat() {
   const sendRef = useRef(() => {});
   const recRef = useRef(null);
   const [listening, setListening] = useState(false);
+  const [micErr, setMicErr] = useState("");
   const [micLang, setMicLang] = useState(() => { try { return localStorage.getItem("ai_mic_lang") || "ta-IN"; } catch { return "ta-IN"; } });
   const [speakOn, setSpeakOn] = useState(() => { try { return localStorage.getItem("ai_speak") === "1"; } catch { return false; } });
   const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
@@ -48,11 +49,21 @@ export default function AiChat() {
     try {
       const rec = new SR();
       rec.lang = micLang; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
-      let finalText = "";
-      rec.onresult = (e) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; finalText = t; setText(t); };
-      rec.onerror = () => setListening(false);
-      rec.onend = () => { setListening(false); if (finalText.trim()) sendRef.current(finalText); };
-      recRef.current = rec; setListening(true); rec.start();
+      let finalText = "", sent = false;
+      const fire = () => { if (sent) return; const t = finalText.trim(); if (!t) return; sent = true; setText(""); sendRef.current(t); };
+      rec.onresult = (e) => {
+        let t = "", fin = false;
+        for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
+        finalText = t; setText(t); setMicErr("");
+        if (fin) { fire(); try { rec.stop(); } catch { /* ignore */ } }
+      };
+      rec.onerror = (e) => {
+        setListening(false);
+        const m = { "not-allowed": "Mic permission blocked. Allow microphone for this site in browser settings.", "service-not-allowed": "Mic permission blocked. Allow microphone for this site in browser settings.", "no-speech": "Could not hear anything. Tap 🎤 and speak again.", "network": "Voice needs internet. Check your connection.", "language-not-supported": "This voice language is not supported. Switch to English." }[e && e.error];
+        setMicErr(m || "Voice input failed. Please type instead.");
+      };
+      rec.onend = () => { setListening(false); fire(); };
+      recRef.current = rec; setMicErr(""); setListening(true); rec.start();
     } catch { setListening(false); }
   };
 
@@ -165,6 +176,7 @@ export default function AiChat() {
                   {chips.map((q) => <button key={q} type="button" onClick={() => send(q)} style={{ padding: "6px 11px", borderRadius: 999, border: "1px solid #0A6B34", background: "#fff", color: "#0A6B34", fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}>{q}</button>)}
                 </div>
               ) : null; })()}
+              {micErr ? <div style={{ padding: "6px 12px", background: "#FEF2F2", color: "#991B1B", fontSize: 11, fontWeight: 700 }}>{micErr}</div> : null}
               <div style={{ display: "flex", gap: 6, padding: "6px 12px 0", background: "#fff", borderTop: "1px solid #EAE7DF", fontSize: 11 }}>
                 <button type="button" onClick={toggleMicLang} style={{ border: "1px solid #EAE7DF", background: "#fff", borderRadius: 999, padding: "3px 9px", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, color: "#0A6B34" }}>🎤 {micLang === "ta-IN" ? "தமிழ்" : "English"}</button>
                 <button type="button" onClick={toggleSpeak} style={{ border: "1px solid #EAE7DF", background: speakOn ? "#E8F5EE" : "#fff", borderRadius: 999, padding: "3px 9px", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, color: "#0A6B34" }}>🔊 Reply voice: {speakOn ? "ON" : "OFF"}</button>
@@ -180,4 +192,5 @@ export default function AiChat() {
       ) : null}
     </>
   );
-}
+                              }
+    
