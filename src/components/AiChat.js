@@ -24,6 +24,37 @@ export default function AiChat() {
   const [busy, setBusy] = useState(false);
   const [siteName, setSiteName] = useState("");
   const endRef = useRef(null);
+  const sendRef = useRef(() => {});
+  const recRef = useRef(null);
+  const [listening, setListening] = useState(false);
+  const [micLang, setMicLang] = useState(() => { try { return localStorage.getItem("ai_mic_lang") || "ta-IN"; } catch { return "ta-IN"; } });
+  const [speakOn, setSpeakOn] = useState(() => { try { return localStorage.getItem("ai_speak") === "1"; } catch { return false; } });
+  const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+
+  const speak = (t) => {
+    try {
+      if (!speakOn || !window.speechSynthesis || !t) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(t).slice(0, 400));
+      u.lang = /[\u0B80-\u0BFF]/.test(t) ? "ta-IN" : "en-IN";
+      window.speechSynthesis.speak(u);
+    } catch { /* ignore */ }
+  };
+  const toggleMicLang = () => { const n = micLang === "ta-IN" ? "en-IN" : "ta-IN"; setMicLang(n); try { localStorage.setItem("ai_mic_lang", n); } catch { /* ignore */ } };
+  const toggleSpeak = () => { const n = !speakOn; setSpeakOn(n); try { localStorage.setItem("ai_speak", n ? "1" : "0"); if (!n && window.speechSynthesis) window.speechSynthesis.cancel(); } catch { /* ignore */ } };
+  const listen = () => {
+    if (!SR) { alert("Voice input is not supported in this browser. Please use Chrome."); return; }
+    if (listening && recRef.current) { try { recRef.current.stop(); } catch { /* ignore */ } return; }
+    try {
+      const rec = new SR();
+      rec.lang = micLang; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+      let finalText = "";
+      rec.onresult = (e) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; finalText = t; setText(t); };
+      rec.onerror = () => setListening(false);
+      rec.onend = () => { setListening(false); if (finalText.trim()) sendRef.current(finalText); };
+      recRef.current = rec; setListening(true); rec.start();
+    } catch { setListening(false); }
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setLoggedIn(!!(data && data.session))).catch(() => {});
@@ -68,11 +99,13 @@ export default function AiChat() {
         setMsgs([...next, { role: "assistant", content: (ERR[d.error] || ERR.ai_failed) + (d.reason ? `\n(${d.reason})` : ""), error: true }]);
       } else {
         setMsgs([...next, { role: "assistant", content: d.reply, profiles: d.profiles || [], suggestions: d.suggestions || [] }]);
+        speak(d.reply);
       }
     } catch {
       setMsgs([...next, { role: "assistant", content: ERR.ai_failed, error: true }]);
     } finally { setBusy(false); }
   };
+  sendRef.current = send;
 
   if (!loggedIn || hidden) return null;
 
@@ -116,7 +149,8 @@ export default function AiChat() {
                         {m.profiles.map((p) => (
                           <Link key={p.id} to={`/profile/${p.id}`} onClick={() => setOpen(false)} style={{ display: "block", textDecoration: "none", background: "#fff", border: "1px solid #EAE7DF", borderRadius: 12, padding: "8px 10px", color: "#161816" }}>
                             <div style={{ fontWeight: 800, fontSize: 13 }}>{p.name || "Member"}{p.age ? `, ${p.age}` : ""} {p.is_verified ? <span style={{ color: "#0A6B34" }}>✔</span> : null}</div>
-                            <div style={{ fontSize: 11, color: "#6B7169" }}>{[p.location, p.community, p.occupation].filter(Boolean).join(" · ")}</div>
+                            <div style={{ fontSize: 11, color: "#6B7169" }}>{[p.location, p.community, p.occupation, p.education].filter(Boolean).join(" · ")}</div>
+                            {(p.why || []).length > 0 ? <div style={{ fontSize: 10, color: "#0A6B34", fontWeight: 700, marginTop: 2 }}>✓ {p.why.join(" · ")}</div> : null}
                           </Link>
                         ))}
                       </div>
@@ -131,8 +165,13 @@ export default function AiChat() {
                   {chips.map((q) => <button key={q} type="button" onClick={() => send(q)} style={{ padding: "6px 11px", borderRadius: 999, border: "1px solid #0A6B34", background: "#fff", color: "#0A6B34", fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}>{q}</button>)}
                 </div>
               ) : null; })()}
-              <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderTop: "1px solid #EAE7DF", background: "#fff" }}>
-                <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); send(text); } }} placeholder="Type your question…" maxLength={500} style={{ flex: "1 1 0", minWidth: 0, width: "auto", boxSizing: "border-box", height: 42, borderRadius: 999, border: "1px solid #EAE7DF", padding: "0 14px", fontSize: 14, fontFamily: "inherit", outline: "none", background: "#fff", color: "#161816" }} />
+              <div style={{ display: "flex", gap: 6, padding: "6px 12px 0", background: "#fff", borderTop: "1px solid #EAE7DF", fontSize: 11 }}>
+                <button type="button" onClick={toggleMicLang} style={{ border: "1px solid #EAE7DF", background: "#fff", borderRadius: 999, padding: "3px 9px", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, color: "#0A6B34" }}>🎤 {micLang === "ta-IN" ? "தமிழ்" : "English"}</button>
+                <button type="button" onClick={toggleSpeak} style={{ border: "1px solid #EAE7DF", background: speakOn ? "#E8F5EE" : "#fff", borderRadius: 999, padding: "3px 9px", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, color: "#0A6B34" }}>🔊 Reply voice: {speakOn ? "ON" : "OFF"}</button>
+              </div>
+              <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, padding: "6px 10px 10px", background: "#fff" }}>
+                <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); send(text); } }} placeholder={listening ? "Listening… speak now" : "Type or tap 🎤 to speak…"} maxLength={500} style={{ flex: "1 1 0", minWidth: 0, width: "auto", boxSizing: "border-box", height: 42, borderRadius: 999, border: "1px solid #EAE7DF", padding: "0 14px", fontSize: 14, fontFamily: "inherit", outline: "none", background: "#fff", color: "#161816" }} />
+                <button type="button" onClick={listen} aria-label="Voice input" style={{ flex: "0 0 40px", width: 40, height: 42, borderRadius: 999, border: "1px solid #0A6B34", background: listening ? "#B91C1C" : "#fff", color: listening ? "#fff" : "#0A6B34", cursor: "pointer", fontSize: 16 }}>{listening ? "■" : "🎤"}</button>
                 <button type="button" onClick={() => send(text)} disabled={busy || !text.trim()} style={{ flex: "0 0 62px", width: 62, height: 42, borderRadius: 999, border: 0, background: "#0A6B34", color: "#fff", fontWeight: 800, cursor: busy ? "not-allowed" : "pointer", opacity: busy || !text.trim() ? 0.6 : 1 }}>Send</button>
               </div>
             </>
@@ -141,5 +180,4 @@ export default function AiChat() {
       ) : null}
     </>
   );
-      }
-    
+}
