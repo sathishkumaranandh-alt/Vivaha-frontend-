@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import InstallAppButton from "./components/InstallAppButton";
 import AiChat from "./components/AiChat";
+import ActAsBanner from "./components/ActAsBanner";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import { apiFetch } from "./utils/api";
 import { applyVgTheme } from "./utils/vgThemes";
@@ -43,6 +44,8 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Visitors = lazy(() => import("./pages/Visitors"));
 const Boost = lazy(() => import("./pages/Boost"));
 const AdminPlans = lazy(() => import("./pages/AdminPlans"));
+const AgentPanel = lazy(() => import("./pages/AgentPanel"));
+const AdminAgents = lazy(() => import("./pages/AdminAgents"));
 const AdvancedSearch = lazy(() => import("./pages/AdvancedSearch"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
@@ -241,6 +244,8 @@ function App() {
             <Route path="/photo-requests" element={<ProtectedRoute><PhotoRequests /></ProtectedRoute>} />
             <Route path="/contact-requests" element={<ProtectedRoute><ContactRequests /></ProtectedRoute>} />
             <Route path="/boost" element={<ProtectedRoute><Boost /></ProtectedRoute>} />
+            <Route path="/agent" element={<ProtectedRoute allowedRoles={["agent", "admin"]}><AgentPanel /></ProtectedRoute>} />
+            <Route path="/admin-agents" element={<ProtectedRoute allowedRoles={["admin"]}><AdminAgents /></ProtectedRoute>} />
             <Route path="/admin-plans" element={<ProtectedRoute allowedRoles={["admin"]}><AdminPlans /></ProtectedRoute>} />
             <Route path="/admin-user-permissions/:userId" element={<ProtectedRoute allowedRoles={["admin"]}><AdminUserPermissions /></ProtectedRoute>} />
             <Route path="/advanced-search" element={<ProtectedRoute><AdvancedSearch /></ProtectedRoute>} />
@@ -264,6 +269,7 @@ function App() {
         <Footer />
         <InstallAppButton />
         <AiChat />
+        <ActAsBanner />
         <PWAInstallPrompt />
       </div>
     </Router>
