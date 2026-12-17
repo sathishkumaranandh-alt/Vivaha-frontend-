@@ -12,7 +12,7 @@ const EMPTY = { name: "", gender: "female", dob: "", marital_status: "Never Marr
 export default function AgentPanel() {
   const { communities } = useCommunities();
   const [tab, setTab] = useState("profiles");
-  const [data, setData] = useState({ profiles: [], report: null });
+  const [data, setData] = useState({ profiles: [], report: null, rules: {} });
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState({ t: "", ok: true });
@@ -47,6 +47,8 @@ export default function AgentPanel() {
   };
 
   const rep = data.report;
+  const R = data.rules || {};
+  const can = (k) => R[k] !== false;
   const tabBtn = (k, label) => <button type="button" onClick={() => setTab(k)} style={{ ...btn(tab === k ? G : "#fff", tab === k ? "#fff" : G), border: `1px solid ${G}` }}>{label}</button>;
   const field = (label, node) => <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#6B7169" }}>{label}<div style={{ marginTop: 4 }}>{node}</div></label>;
 
@@ -55,7 +57,7 @@ export default function AgentPanel() {
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
         <h1 style={{ fontFamily: "'Catamaran',sans-serif", fontSize: 28, margin: "0 0 4px" }}>🤝 Agent Panel</h1>
         <p style={{ margin: "0 0 14px", color: "#6B7169", fontSize: 13 }}>Create and manage profiles for your clients. Open any profile to edit it, add photos, handle interests and chat.</p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>{tabBtn("profiles", "👥 My profiles")}{tabBtn("add", "➕ Add profile")}{tabBtn("report", "📊 Report")}</div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>{tabBtn("profiles", "👥 My profiles")}{can("create_profiles") ? tabBtn("add", "➕ Add profile") : null}{tabBtn("report", "📊 Report")}</div>
         {msg.t ? <div style={{ ...card, marginBottom: 12, color: msg.ok ? G : "#991B1B", fontWeight: 700, fontSize: 13 }}>{msg.t}</div> : null}
 
         {tab === "profiles" ? (
@@ -75,11 +77,11 @@ export default function AgentPanel() {
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
-                  <button type="button" style={btn()} onClick={() => actAs(p, "/profile")}>✏️ Edit & photos</button>
-                  <button type="button" style={btn()} onClick={() => actAs(p, "/interests")}>💌 Interests</button>
-                  <button type="button" style={btn()} onClick={() => actAs(p, "/messages")}>💬 Chat</button>
-                  <button type="button" style={btn()} onClick={() => actAs(p, "/search")}>🔍 Find matches</button>
-                  <button type="button" style={btn("#fff", "#991B1B")} onClick={() => remove(p)}>🗑 Delete</button>
+                  <button type="button" style={btn()} onClick={() => actAs(p, "/profile")}>{can("edit_profiles") ? "✏️ Edit & photos" : "👁 View profile"}</button>
+                  {can("interests") ? <button type="button" style={btn()} onClick={() => actAs(p, "/interests")}>💌 Interests</button> : null}
+                  {can("chat") ? <button type="button" style={btn()} onClick={() => actAs(p, "/messages")}>💬 Chat</button> : null}
+                  {can("search") ? <button type="button" style={btn()} onClick={() => actAs(p, "/search")}>🔍 Find matches</button> : null}
+                  {can("delete_profiles") ? <button type="button" style={btn("#fff", "#991B1B")} onClick={() => remove(p)}>🗑 Delete</button> : null}
                 </div>
               </div>
             ))}
