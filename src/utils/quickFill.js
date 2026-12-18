@@ -20,7 +20,6 @@ function findDob(t) {
   return "";
 }
 
-const TA_NUM = { "இருபது": 20, "இருபத்தி": 20, "இருபத்து": 20, "முப்பது": 30, "முப்பத்தி": 30 };
 
 export function parseIntro(raw, communities = []) {
   const text = String(raw || "").replace(/\s+/g, " ").trim();
@@ -52,7 +51,7 @@ export function parseIntro(raw, communities = []) {
   // date of birth, or at least the age
   const dob = findDob(text); if (dob) out.dob = dob;
   else {
-    let age = null; const am = t.match(/\b(?:age|vayasu|vayathu|வயது|வயசு)\s*[:\-]?\s*(\d{2})\b|\b(\d{2})\s*(?:years?|yrs?|vayasu|vayathu|வயது|வயசு)\b/);
+    let age = null; const am = t.match(/\b(?:age|vayasu|vayathu|வயது|வயசு)\s*[:-]?\s*(\d{2})\b|\b(\d{2})\s*(?:years?|yrs?|vayasu|vayathu|வயது|வயசு)\b/);
     if (am) age = +(am[1] || am[2]);
     if (age && age >= 18 && age <= 70) hints.dob = `You said age ${age} - please pick the exact date of birth.`;
   }
@@ -77,7 +76,7 @@ export function parseIntro(raw, communities = []) {
   const stop = "(?=\\s*(?:,|\\.|;|\\bage\\b|\\bvayasu\\b|\\bi am\\b|\\bmobile\\b|\\bphone\\b|\\bfrom\\b|\\bdob\\b|\\bborn\\b|\\band\\b|\\d|$))";
   const nameRes = [
     new RegExp(`(?:my name is|name is|name\\s*[:\\-]|en peyar|en peru|peyar|peru)\\s+([A-Za-z][A-Za-z.\\s]{1,40}?)${stop}`, "i"),
-    /(?:என் பெயர்|பெயர்)\s*[:\-]?\s*([\u0B80-\u0BFFA-Za-z.\s]{2,40}?)(?=\s*(?:,|\.|;|வயது|வயசு|\d|$))/,
+    /(?:என் பெயர்|பெயர்)\s*[:-]?\s*([\u0B80-\u0BFFA-Za-z.\s]{2,40}?)(?=\s*(?:,|\.|;|வயது|வயசு|\d|$))/,
     new RegExp(`\\b(?:i am|i'm|naan|naa)\\s+([A-Za-z][A-Za-z.]{1,20}(?:\\s+[A-Z][A-Za-z.]{1,20}){0,2})${stop}`, "i"),
     new RegExp(`\\bmy\\s+(?:son|daughter|brother|sister|friend|cousin)\\s+(?:name\\s+)?(?:is\\s+)?([A-Za-z][A-Za-z.]{1,20}(?:\\s+[A-Z][A-Za-z.]{1,20}){0,2})${stop}`, "i"),
   ];
