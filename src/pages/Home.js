@@ -219,8 +219,10 @@ function Home() {
     const myGender = ((userProfile && userProfile.gender) || "").toLowerCase();
     if (!currentUser || !myGender) return featured;
     const opposite = myGender === "male" ? "female" : "male";
-    const list = featured.filter((p) => (p.gender || "").toLowerCase() === opposite);
-    return list.length > 0 ? list : featured;
+    // Matches (and Today's special match / porutham) come ONLY from the member's own community.
+    // The "Featured" lists below still show every community.
+    const myCommunity = String((userProfile && userProfile.community) || "").trim().toLowerCase();
+    return featured.filter((p) => (p.gender || "").toLowerCase() === opposite && (!myCommunity || String(p.community || "").trim().toLowerCase() === myCommunity));
   }, [currentUser, userProfile, featured]);
 
   const myGender = ((userProfile && userProfile.gender) || "").toLowerCase();
@@ -368,4 +370,3 @@ function Home() {
 }
 
 export default Home;
-      
