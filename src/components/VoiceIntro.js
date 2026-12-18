@@ -85,10 +85,13 @@ export function VoiceRecorder() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Please log in again");
-      const name = `${user.id}-voice-${Date.now()}.${draft.ext}`;
-      const { error } = await supabase.storage.from("avatars").upload(name, draft.blob, { cacheControl: "31536000", upsert: true, contentType: draft.type });
+      const mime = String(draft.type || "audio/webm").split(";")[0];
+      const rUrl = await apiFetch("/assistant/voice-upload-url", { method: "POST", body: JSON.stringify({ mime }) });
+      const info = await rUrl.json();
+      if (!rUrl.ok) throw new Error(info.error || "Could not start upload");
+      const { error } = await supabase.storage.from("voices").uploadToSignedUrl(info.path, info.token, draft.blob, { contentType: info.mime });
       if (error) throw error;
-      const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(name);
+      const urlData = { publicUrl: info.publicUrl };
       const res = await apiFetch("/assistant/voice", { method: "PUT", body: JSON.stringify({ url: urlData.publicUrl, seconds: draft.seconds }) });
       if (!res.ok) throw new Error("Could not save voice intro");
       toast.success("Voice intro saved!");
@@ -197,4 +200,5 @@ export function VoicePlayer({ userId }) {
       )}
     </div>
   );
-}
+            }
+                                             
