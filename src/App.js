@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import supabase from "./supabaseClient";
 import Navbar from "./components/Navigation";
 import Footer from "./components/Footer";
@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import InstallAppButton from "./components/InstallAppButton";
 import AiChat from "./components/AiChat";
 import ActAsBanner from "./components/ActAsBanner";
+import AgentShell from "./components/AgentShell";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import { apiFetch } from "./utils/api";
 import { applyVgTheme } from "./utils/vgThemes";
@@ -127,6 +128,21 @@ function App() {
   }, []);
 
   // ============================================
+  // 2b. ROLE — agents / brokers get their own separate control panel (no member pages)
+  // ============================================
+  const [role, setRole] = useState(undefined); // undefined = still checking
+  useEffect(() => {
+    if (!sessionReady) return undefined;
+    if (!currentUserId) { setRole(null); return undefined; }
+    let alive = true;
+    setRole(undefined);
+    supabase.from("users").select("role").eq("id", currentUserId).maybeSingle()
+      .then(({ data }) => { if (alive) setRole((data && data.role) || "user"); })
+      .catch(() => { if (alive) setRole("user"); });
+    return () => { alive = false; };
+  }, [currentUserId, sessionReady]);
+
+  // ============================================
   // 3. HEARTBEAT — via apiFetch (JWT)
   // ============================================
   useEffect(() => {
@@ -214,6 +230,27 @@ function App() {
     };
   }, [currentUserId]);
 
+  if (sessionReady && currentUserId && role === undefined) {
+    return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#FBF9F4", color: "#6B7169", fontFamily: "sans-serif" }}>Loading…</div>;
+  }
+
+  if (role === "agent") {
+    return (
+      <Router>
+        <ScrollToTop />
+        <AgentShell>
+          <Suspense fallback={<div style={{ padding: "100px 16px", textAlign: "center", color: "#6B7169" }}>Loading…</div>}>
+            <Routes>
+              <Route path="/agent" element={<AgentPanel />} />
+              <Route path="/profile/:id" element={<Profile />} />
+              <Route path="*" element={<Navigate to="/agent" replace />} />
+            </Routes>
+          </Suspense>
+        </AgentShell>
+      </Router>
+    );
+  }
+
   return (
     <Router>
       <ScrollToTop />
@@ -278,4 +315,4 @@ function App() {
 
 export default App;
 
-      
+  
