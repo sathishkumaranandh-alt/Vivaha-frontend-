@@ -147,6 +147,7 @@ function Home() {
         const { data: { user } } = await supabase.auth.getUser();
         setCurrentUser(user || null);
 
+        let oppositeGender = "";
         if (user) {
           try {
             const recRes = await apiFetch(`/profile/recommendations/${user.id}`);
@@ -162,6 +163,8 @@ function Home() {
             if (myRes.ok) {
               const myData = await myRes.json();
               setUserProfile(myData.profile || null);
+              const g = String((myData.profile && myData.profile.gender) || "").toLowerCase();
+              if (g === "male") oppositeGender = "female"; else if (g === "female") oppositeGender = "male";
             }
           } catch {}
         }
@@ -169,7 +172,7 @@ function Home() {
         const settle = (r) => (r.status === "fulfilled" ? r.value : null);
         const [settingsRes, featuredRes, storiesRes, statsRes] = (await Promise.allSettled([
           apiFetch(`/settings?t=${Date.now()}`),
-          apiFetch(`/profile/search`),
+          apiFetch(`/profile/search?allCommunities=true${oppositeGender ? `&gender=${oppositeGender}` : ""}`), // featured = every community
           apiFetch(`/success-stories`),
           apiFetch(`/public-stats`),
         ])).map(settle);
@@ -365,4 +368,4 @@ function Home() {
 }
 
 export default Home;
-  
+      
