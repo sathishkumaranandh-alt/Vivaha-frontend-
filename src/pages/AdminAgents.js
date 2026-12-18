@@ -58,6 +58,31 @@ function RulesPanel({ agent, onDone }) {
   );
 }
 
+function HelpRequests() {
+  const [rows, setRows] = useState([]);
+  const load = useCallback(async () => { try { const r = await apiFetch("/help-requests/admin"); const d = await r.json(); if (r.ok) setRows(d.requests || []); } catch { /* ignore */ } }, []);
+  useEffect(() => { load(); }, [load]);
+  const mark = async (x, status) => { await apiFetch(`/help-requests/admin/${x.id}`, { method: "PATCH", body: JSON.stringify({ status }) }); load(); };
+  const del = async (x) => { await apiFetch(`/help-requests/admin/${x.id}`, { method: "DELETE" }); load(); };
+  const open = rows.filter((x) => x.status === "new");
+  return (
+    <div style={{ ...card, marginBottom: 16 }}>
+      <div style={{ fontWeight: 800, marginBottom: 8 }}>📞 Help requests from registration {open.length ? <span style={{ background: "#B8862B", color: "#fff", borderRadius: 999, padding: "2px 9px", fontSize: 12, marginLeft: 6 }}>{open.length} new</span> : null}</div>
+      {rows.length === 0 ? <div style={{ fontSize: 13, color: "#6B7169" }}>No requests yet.</div> : rows.slice(0, 20).map((x) => (
+        <div key={x.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", padding: "8px 0", borderTop: `1px solid ${BORDER}`, opacity: x.status === "done" ? 0.55 : 1 }}>
+          <div style={{ flex: 1, minWidth: 160 }}>
+            <div style={{ fontWeight: 700, fontSize: 14 }}>{x.name || "—"} · <a href={`tel:${x.mobile}`} style={{ color: G }}>{x.mobile}</a></div>
+            <div style={{ fontSize: 11, color: "#6B7169" }}>{String(x.created_at).slice(0, 16).replace("T", " ")} · {x.note || ""}</div>
+          </div>
+          <a href={`tel:${x.mobile}`} style={{ ...btn(), textDecoration: "none" }}>📞 Call</a>
+          <button type="button" style={btn(x.status === "done" ? "#fff" : G, x.status === "done" ? G : "#fff")} onClick={() => mark(x, x.status === "done" ? "new" : "done")}>{x.status === "done" ? "Reopen" : "✓ Done"}</button>
+          <button type="button" style={btn("#fff", "#991B1B")} onClick={() => del(x)}>🗑</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function AdminAgents() {
   const [agents, setAgents] = useState([]);
   const [form, setForm] = useState(EMPTY);
@@ -89,6 +114,7 @@ export default function AdminAgents() {
     <div data-vg-skip="1" style={{ background: "#FBF9F4", minHeight: "70vh", padding: "88px 16px 120px", fontFamily: "'Plus Jakarta Sans',sans-serif", color: "#161816" }}>
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
         <h1 style={{ fontFamily: "'Catamaran',sans-serif", fontSize: 28, margin: "0 0 14px" }}>🤝 Agents / Brokers</h1>
+        <HelpRequests />
         {msg.t ? <div style={{ ...card, marginBottom: 12, color: msg.ok ? G : "#991B1B", fontWeight: 700, fontSize: 13 }}>{msg.t}</div> : null}
         <div style={{ ...card, marginBottom: 16 }}>
           <div style={{ fontWeight: 800, marginBottom: 10 }}>➕ Create new agent</div>
@@ -120,5 +146,5 @@ export default function AdminAgents() {
       </div>
     </div>
   );
-               }
-  
+  }
+                               
