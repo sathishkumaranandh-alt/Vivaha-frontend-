@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../utils/api";
 import { setActAs } from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
+import QuickFill from "../components/QuickFill";
 
 const G = "#0A6B34", INK = "#161816", BORDER = "#EAE7DF";
 const card = { background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 16, padding: 14 };
@@ -96,6 +97,7 @@ export default function AgentPanel() {
                 <div style={{ marginTop: 8 }}><button type="button" style={btn()} onClick={() => actAs(created, "/profile")}>✏️ Open profile & add photos</button></div>
               </div>
             ) : null}
+            <QuickFill communities={communities} example="Example: Priya, female, born 05/06/1999, Mudaliyar, B.E, software engineer, Madurai, mobile 9876543210" onFill={(f) => setForm((x) => ({ ...x, ...f }))} />
             <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))" }}>
               {field("Name *", <input style={inp} value={form.name} onChange={set("name")} maxLength={50} />)}
               {field("Gender *", <select style={inp} value={form.gender} onChange={set("gender")}><option value="female">Bride (Female)</option><option value="male">Groom (Male)</option></select>)}
