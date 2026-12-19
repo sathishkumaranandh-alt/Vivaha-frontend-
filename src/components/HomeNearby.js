@@ -73,6 +73,15 @@ function Avatar({ p, size, ring }) {
   );
 }
 
+// try every place-like field on a profile: location, city, district, native place ...
+const placeOf = (p) => {
+  if (!p) return null;
+  const cf = p.custom_fields || {};
+  const cands = [p.location, p.city, p.district, p.native_place, p.place, cf.place, cf.city, cf.district, cf.native_place, cf.location];
+  for (const t of cands) { if (t) { const c = matchCity(t); if (c) return c; } }
+  return matchCity(cands.filter(Boolean).join(" , "));
+};
+
 export function NearbyRadar({ me, gender, isLoggedIn }) {
   const [radius, setRadius] = useState(100);
   const [raw, setRaw] = useState([]);
@@ -81,14 +90,14 @@ export function NearbyRadar({ me, gender, isLoggedIn }) {
   const [sel, setSel] = useState(null);
   const [msg, setMsg] = useState("");
   const myId = me && me.id;
-  const home = useMemo(() => matchCity(me && me.location), [me]);
+  const home = useMemo(() => placeOf(me), [me]);
   const origin = gps || home;
 
   useEffect(() => {
     if (!isLoggedIn || !gender) return undefined;
     let dead = false;
     setLoading(true);
-    Promise.all([1, 2].map((pg) => apiFetch(`/profile/search?gender=${gender}&page=${pg}`).then((r) => (r.ok ? r.json() : { results: [] })).catch(() => ({ results: [] }))))
+    Promise.all([1, 2, 3, 4].map((pg) => apiFetch(`/profile/search?gender=${gender}&page=${pg}`).then((r) => (r.ok ? r.json() : { results: [] })).catch(() => ({ results: [] }))))
       .then((pages) => { if (!dead) setRaw(pages.flatMap((d) => d.results || []).filter((p) => isReal(p) && p.id !== myId)); })
       .finally(() => { if (!dead) setLoading(false); });
     return () => { dead = true; };
@@ -98,7 +107,7 @@ export function NearbyRadar({ me, gender, isLoggedIn }) {
     if (!origin) return [];
     const seen = new Set();
     return raw.map((p) => {
-      const c = matchCity(p.location);
+      const c = placeOf(p);
       if (!c || seen.has(p.id)) return null;
       seen.add(p.id);
       return { p, city: c, d: distanceKm(origin, c), ang: bearing(origin, c) };
