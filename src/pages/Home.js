@@ -5,7 +5,7 @@ import { useCommunities } from "../utils/communities";
 import {
   PremiumHeader, PremiumStats, PremiumBanners, PremiumCommunity, PremiumCity, PremiumFeatured, PremiumRecommended, PremiumMatches,
   PremiumWhy, PremiumStories, PremiumSteps, PremiumCta, PremiumFloatNotice, PremiumTabBar, PremiumAges, PremiumFooter, PremiumPad,
-  PremiumLiveTicker, PremiumMuhurtham, PremiumRasi, PremiumThermometer, PremiumRasiSummary, PremiumMatchOfDay,
+  PremiumLiveTicker, PremiumMuhurtham, PremiumRasi, PremiumThermometer, PremiumRasiSummary, PremiumMatchOfDay, DARK_CSS,
 } from "../components/HomePremium";
 import { orderedSectionIds, isSectionOn } from "../utils/homeSections";
 import { apiFetch } from "../utils/api";
@@ -117,6 +117,14 @@ function Home() {
     document.documentElement.classList.add("hv-on");
     return () => document.documentElement.classList.remove("hv-on");
   }, []);
+
+  // 🌙 Light / Dark toggle (remembered on this device)
+  const [dark, setDark] = useState(() => { try { return localStorage.getItem("vg_home_dark") === "1"; } catch { return false; } });
+  useEffect(() => {
+    document.documentElement.classList.toggle("hv-dark", dark);
+    return () => document.documentElement.classList.remove("hv-dark");
+  }, [dark]);
+  const toggleDark = () => setDark((d) => { const n = !d; try { localStorage.setItem("vg_home_dark", n ? "1" : "0"); } catch { /* ignore */ } return n; });
 
   useEffect(() => {
     const handler = () => setSettings(getCachedSettings());
@@ -278,14 +286,15 @@ function Home() {
   const motdMatch = poruthamPick ? poruthamPick.profile : (recommendations[0] || matches[0] || null);
 
   const tv = (k, d) => { const v = String(settings[`home_t_${k}`] || "").trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : d; };
-  const pageBg = tv("bg", "#FBF9F4");
-  const pageInk = tv("ink", "#161816");
+  const pageBg = dark ? "#0A0A0A" : tv("bg", "#FBF9F4");
+  const pageInk = dark ? "#F5F5F4" : tv("ink", "#161816");
   const themeVars = {
     ...HOME_FIXED_VARS,
+    ...(dark ? { "--vg-accent": "#10B981", "--vg-brand": "#10B981", "--vg-accent-dark": "#34D399", "--vg-accent-soft": "rgba(16,185,129,.14)", "--vg-glass": "#141414", "--vg-glass-in": "#1A1A1A", "--vg-soft": "#1A1A1A", "--vg-pop": "#141414", "--vg-border": "#262626" } : {}),
     "--vg-text": pageInk,
-    "--vg-muted": tv("muted", HOME_FIXED_VARS["--vg-muted"]),
-    "--vg-accent": tv("brand", HOME_FIXED_VARS["--vg-accent"]),
-    "--vg-brand": tv("brand", HOME_FIXED_VARS["--vg-brand"]),
+    "--vg-muted": dark ? "#9CA3AF" : tv("muted", HOME_FIXED_VARS["--vg-muted"]),
+    "--vg-accent": dark ? "#10B981" : tv("brand", HOME_FIXED_VARS["--vg-accent"]),
+    "--vg-brand": dark ? "#10B981" : tv("brand", HOME_FIXED_VARS["--vg-brand"]),
     "--vg-bg-base": pageBg,
   };
 
@@ -365,6 +374,17 @@ function Home() {
       <PremiumPad />
       <PremiumFloatNotice settings={settings} />
       <PremiumTabBar isLoggedIn={!!currentUser} />
+      <button
+        type="button"
+        className="hv-theme-btn"
+        onClick={toggleDark}
+        aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+        title={dark ? "Light theme" : "Dark theme"}
+        style={{ position: "fixed", top: 76, right: 12, zIndex: 60, width: 40, height: 40, borderRadius: "50%", border: dark ? "1px solid #262626" : "1px solid #EAE7DF", background: dark ? "#1A1A1A" : "#FFFFFF", color: dark ? "#F3D37A" : "#B8862B", cursor: "pointer", fontSize: 18, lineHeight: 1, boxShadow: "0 6px 18px rgba(0,0,0,.18)" }}
+      >
+        {dark ? "☀" : "☾"}
+      </button>
+      {dark ? <style>{DARK_CSS}</style> : null}
     </div>
   );
 }
