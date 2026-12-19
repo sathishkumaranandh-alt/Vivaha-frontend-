@@ -88,6 +88,7 @@ export function NearbyRadar({ me, gender, isLoggedIn }) {
   const [loading, setLoading] = useState(false);
   const [gps, setGps] = useState(null);
   const [sel, setSel] = useState(null);
+  const [picked, setPicked] = useState(false);   // true once the member taps a distance chip
   const [msg, setMsg] = useState("");
   const myId = me && me.id;
   const home = useMemo(() => placeOf(me), [me]);
@@ -114,6 +115,13 @@ export function NearbyRadar({ me, gender, isLoggedIn }) {
     }).filter(Boolean).sort((a, b) => a.d - b.d);
   }, [raw, origin]);
 
+  // until the member picks a distance, open on the smallest ring that already holds at least 3 members
+  useEffect(() => {
+    if (picked || loading || !items.length) return;
+    const fit = RADII.find((r) => items.filter((it) => it.d <= r).length >= 3) || RADII[RADII.length - 1];
+    setRadius(fit);
+  }, [items, picked, loading]);
+
   const inRange = useMemo(() => items.filter((it) => it.d <= radius), [items, radius]);
   const shown = useMemo(() => inRange.slice(0, 16), [inRange]);
   const pos = useMemo(() => layout(shown, radius), [shown, radius]);
@@ -138,7 +146,7 @@ export function NearbyRadar({ me, gender, isLoggedIn }) {
       <h2 className="hv-t">Nearby{origin ? <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color: "var(--hv-muted,#5C635D)" }}>around {origin.name}</span> : null}</h2>
       <div style={card}>
         <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 10 }}>
-          {RADII.map((r) => <button key={r} type="button" style={chip(r === radius)} onClick={() => { setRadius(r); setSel(null); }}>{r} km</button>)}
+          {RADII.map((r) => <button key={r} type="button" style={chip(r === radius)} onClick={() => { setPicked(true); setRadius(r); setSel(null); }}>{r} km</button>)}
           <button type="button" style={{ ...chip(false), borderColor: "var(--hv-gold,#B8862B)", color: "var(--hv-gold,#B8862B)" }} onClick={locate}>&#9678; Use my location</button>
         </div>
         {msg ? <div style={{ fontSize: 12, color: "#B42318", marginBottom: 8 }}>{msg}</div> : null}
@@ -173,6 +181,13 @@ export function NearbyRadar({ me, gender, isLoggedIn }) {
             <div style={{ fontSize: 12, fontWeight: 700, color: "var(--hv-muted,#5C635D)", textAlign: "center", marginBottom: 10 }}>
               {loading ? "Searching nearby…" : `${inRange.length} ${inRange.length === 1 ? "profile" : "profiles"} within ${radius} km`}
             </div>
+
+            {(() => {
+              const nxt = RADII.find((r) => r > radius && items.filter((it) => it.d <= r).length > inRange.length);
+              if (!nxt || loading) return null;
+              const more = items.filter((it) => it.d <= nxt).length - inRange.length;
+              return <button type="button" onClick={() => { setPicked(true); setRadius(nxt); setSel(null); }} style={{ display: "block", margin: "0 auto 10px", border: "1px dashed var(--hv-gold,#B8862B)", background: "transparent", color: "var(--hv-gold,#B8862B)", borderRadius: 999, padding: "6px 14px", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>+{more} more within {nxt} km &rarr;</button>;
+            })()}
 
             {current ? (
               <Link to={`/profile/${current.p.id}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: 10, borderRadius: 16, textDecoration: "none", border: `1.5px solid ${tierOf(current.p) ? TIER_COLOR[tierOf(current.p)] : "var(--hv-line,#EAE7DF)"}`, background: "var(--hv-bg,#FBF9F4)", color: "var(--hv-ink,#161816)" }}>
