@@ -278,8 +278,35 @@ Singapore|1.3521|103.8198
 Dubai|25.2048|55.2708
 `;
 
+
+// Tamil spellings (match is by place name; endings like "-இல்" or "மாவட்டம்" are ignored)
+const TAMIL = {
+  Chennai: "சென்னை", Kanchipuram: "காஞ்சிபுரம்,காஞ்சீபுரம்", Chengalpattu: "செங்கல்பட்டு,செங்கற்பட்டு", Tiruvallur: "திருவள்ளூர்", Vellore: "வேலூர்",
+  Ranipet: "ராணிப்பேட்டை,இராணிப்பேட்டை", Tirupathur: "திருப்பத்தூர்", Krishnagiri: "கிருஷ்ணகிரி", Hosur: "ஓசூர்,ஹோசூர்", Dharmapuri: "தருமபுரி,தர்மபுரி",
+  Tiruvannamalai: "திருவண்ணாமலை", Villupuram: "விழுப்புரம்", Kallakurichi: "கள்ளக்குறிச்சி", Cuddalore: "கடலூர்", Chidambaram: "சிதம்பரம்",
+  Pondicherry: "புதுச்சேரி,பாண்டிச்சேரி,புதுவை", Karaikal: "காரைக்கால்", Salem: "சேலம்", Namakkal: "நாமக்கல்", Erode: "ஈரோடு",
+  Tiruppur: "திருப்பூர்", Coimbatore: "கோயம்புத்தூர்,கோவை", Udhagamandalam: "நீலகிரி,உதகமண்டலம்,ஊட்டி", Karur: "கரூர்",
+  Tiruchirappalli: "திருச்சிராப்பள்ளி,திருச்சி", Perambalur: "பெரம்பலூர்", Ariyalur: "அரியலூர்", Pudukkottai: "புதுக்கோட்டை",
+  Thanjavur: "தஞ்சாவூர்,தஞ்சை", Tiruvarur: "திருவாரூர்", Nagapattinam: "நாகப்பட்டினம்,நாகை", Mayiladuthurai: "மயிலாடுதுறை",
+  Kumbakonam: "கும்பகோணம்", Dindigul: "திண்டுக்கல்", Madurai: "மதுரை", Theni: "தேனி", Sivaganga: "சிவகங்கை", Karaikudi: "காரைக்குடி",
+  Ramanathapuram: "இராமநாதபுரம்,ராமநாதபுரம்", Rameswaram: "ராமேஸ்வரம்,இராமேஸ்வரம்", Virudhunagar: "விருதுநகர்", Sivakasi: "சிவகாசி",
+  Thoothukudi: "தூத்துக்குடி", Tirunelveli: "திருநெல்வேலி,நெல்லை", Tenkasi: "தென்காசி", Kanyakumari: "கன்னியாகுமரி", Nagercoil: "நாகர்கோவில்",
+  Rajapalayam: "ராஜபாளையம்,இராஜபாளையம்", Pollachi: "பொள்ளாச்சி", Palani: "பழனி", Arakkonam: "அரக்கோணம்", Ambur: "ஆம்பூர்", Vaniyambadi: "வாணியம்பாடி",
+  Tindivanam: "திண்டிவனம்", Neyveli: "நெய்வேலி", Attur: "ஆத்தூர்", Mettur: "மேட்டூர்", Bhavani: "பவானி", Gobichettipalayam: "கோபிசெட்டிபாளையம்,கோபி",
+  Pattukkottai: "பட்டுக்கோட்டை", Mannargudi: "மன்னார்குடி", Kovilpatti: "கோவில்பட்டி", Aruppukkottai: "அருப்புக்கோட்டை", Devakottai: "தேவகோட்டை",
+  Paramakudi: "பரமக்குடி", Kodaikanal: "கொடைக்கானல்", Udumalaipettai: "உடுமலைப்பேட்டை", Bengaluru: "பெங்களூரு,பெங்களூர்", Tiruchendur: "திருச்செந்தூர்",
+  Srivilliputhur: "ஸ்ரீவில்லிபுத்தூர்,ஸ்ரீவில்லிபுத்தூர", Sankarankovil: "சங்கரன்கோவில்", Manamadurai: "மானாமதுரை", Melur: "மேலூர்", Usilampatti: "உசிலம்பட்டி",
+  Tiruchengode: "திருச்செங்கோடு", Rasipuram: "ராசிபுரம்", Sathyamangalam: "சத்தியமங்கலம்", Dharapuram: "தாராபுரம்", Palladam: "பல்லடம்", Mettupalayam: "மேட்டுப்பாளையம்",
+  Coonoor: "குன்னூர்", Cheyyar: "செய்யாறு", Arani: "ஆரணி", Polur: "போளூர்", Gingee: "செஞ்சி", Panruti: "பண்ருட்டி", Virudhachalam: "விருத்தாசலம்",
+  Sirkazhi: "சீர்காழி", Lalgudi: "லால்குடி", Musiri: "முசிறி", Manapparai: "மணப்பாறை", Aranthangi: "அறந்தாங்கி", Bodinayakanur: "போடிநாயக்கனூர்",
+  Cumbum: "கம்பம்", Periyakulam: "பெரியகுளம்", Srirangam: "ஸ்ரீரங்கம்,ஶ்ரீரங்கம்", Avadi: "ஆவடி", Tambaram: "தாம்பரம்", Ambattur: "அம்பத்தூர்",
+  Hyderabad: "ஹைதராபாத்", Mumbai: "மும்பை", Delhi: "டெல்லி", Singapore: "சிங்கப்பூர்", Dubai: "துபாய்", Tirupati: "திருப்பதி",
+};
+
 // phonetic-ish key so spelling variants meet: Karaikkudi=Karaikudi, Thirunelveli=Tirunelveli, Pazhani=Palani ...
+const TA = /[\u0B80-\u0BFF]/;
 export const norm = (s) => {
+  if (TA.test(String(s))) return String(s).replace(/மாவட்டம்|மாவட்ட/g, "").replace(/[^\u0B80-\u0BFF]/g, "");   // Tamil: keep the letters as they are
   let t = String(s || "").toLowerCase().replace(/[^a-z]/g, "");
   t = t.replace(/zh/g, "l").replace(/th/g, "t").replace(/dh/g, "d").replace(/bh/g, "b").replace(/kh/g, "k").replace(/gh/g, "g").replace(/ph/g, "p")
     .replace(/ee/g, "i").replace(/oo/g, "u").replace(/aa/g, "a").replace(/w/g, "v").replace(/y$/, "i").replace(/(.)\1+/g, "$1");
@@ -288,7 +315,7 @@ export const norm = (s) => {
 
 export const CITIES = RAW.trim().split("\n").map((ln) => {
   const [name, lat, lng, al] = ln.split("|");
-  return { name, lat: Number(lat), lng: Number(lng), keys: [name, ...(al ? al.split(",") : [])].map(norm).filter(Boolean) };
+  return { name, lat: Number(lat), lng: Number(lng), keys: [name, ...(al ? al.split(",") : []), ...(TAMIL[name] ? TAMIL[name].split(",") : [])].map(norm).filter(Boolean) };
 });
 const INDEX = new Map();
 CITIES.forEach((c) => c.keys.forEach((k) => { if (!INDEX.has(k)) INDEX.set(k, c); }));
@@ -310,11 +337,18 @@ export function matchCity(text) {
   if (!t.trim()) return null;
   const parts = t.split(/[,;/()\-|]+/).map((x) => x.trim()).filter(Boolean);
   for (const part of parts) { const hit = INDEX.get(norm(part)); if (hit) return hit; }          // whole segment = a place
-  const words = t.replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  const words = t.replace(/[^a-z\u0B80-\u0BFF\s]/g, " ").split(/\s+/).filter(Boolean);
   for (let n = 3; n >= 1; n--) {                                                                  // 1-3 word runs inside a longer text
     for (let i = 0; i + n <= words.length; i++) { const hit = INDEX.get(norm(words.slice(i, i + n).join(""))); if (hit) return hit; }
   }
+  for (const w of words) {                                                                        // Tamil with an ending: கடலூரில் -> கடலூர்
+    if (!TA.test(w)) continue;
+    let best = null;
+    for (const c of CITIES) for (const ck of c.keys) if (TA.test(ck) && ck.length >= 3 && w.startsWith(ck.replace(/்$/, "")) && (!best || ck.length > best.l)) best = { c, l: ck.length };
+    if (best) return best.c;
+  }
   for (const w of words) {                                                                        // one-letter spelling slips
+    if (TA.test(w)) continue;
     const k = norm(w);
     if (k.length < 6) continue;
     for (const c of CITIES) if (c.keys.some((ck) => ck.length >= 6 && lev1(k, ck))) return c;
