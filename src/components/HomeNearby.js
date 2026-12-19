@@ -182,6 +182,12 @@ export function NearbyRadar({ me, gender, isLoggedIn }) {
               {loading ? "Searching nearby…" : `${inRange.length} ${inRange.length === 1 ? "profile" : "profiles"} within ${radius} km`}
             </div>
 
+            {!loading && raw.length > items.length ? (
+              <div style={{ fontSize: 11, color: "var(--hv-muted,#5C635D)", textAlign: "center", marginBottom: 8, lineHeight: 1.4 }}>
+                {raw.length - items.length} of {raw.length} profiles have a place I cannot read: {raw.filter((p) => !placeOf(p)).slice(0, 4).map((p) => `"${String(p.location || (p.custom_fields && p.custom_fields.place) || "empty").slice(0, 24)}"`).join(", ")}
+              </div>
+            ) : null}
+
             {(() => {
               const nxt = RADII.find((r) => r > radius && items.filter((it) => it.d <= r).length > inRange.length);
               if (!nxt || loading) return null;
