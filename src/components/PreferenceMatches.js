@@ -106,7 +106,7 @@ const FIELDS = [
 const btn = (primary) => ({ border: primary ? "0" : "1px solid var(--vg-accent, #0A6B34)", background: primary ? "var(--vg-accent, #0A6B34)" : "transparent", color: primary ? "#fff" : "var(--vg-accent, #0A6B34)", borderRadius: 999, padding: "9px 16px", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" });
 
 export default function PreferenceMatches({ profile, isMobile, onSaved }) {
-  const me = profile || {};
+  const me = useMemo(() => profile || {}, [profile]);
   const wantWord = String(me.gender || "").toLowerCase() === "male" ? "Bride" : "Groom";
   const opposite = String(me.gender || "").toLowerCase() === "male" ? "female" : "male";
   const savedWish = (me.custom_fields && me.custom_fields.pref_description) || "";
