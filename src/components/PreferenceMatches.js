@@ -113,11 +113,14 @@ export default function PreferenceMatches({ profile, isMobile, onSaved }) {
   const savedPref = useMemo(() => {
     const o = {}; FIELDS.forEach(([k]) => { if (me[k] !== undefined && me[k] !== null && me[k] !== "") o[k] = me[k]; }); return o;
   }, [me]);
+  const savedKw = (me.custom_fields && Array.isArray(me.custom_fields.pref_keywords)) ? me.custom_fields.pref_keywords.join(" ") : "";
   const hasPref = Object.keys(savedPref).some((k) => k !== "pref_community") || !!savedWish;
 
   const [editing, setEditing] = useState(false);
   const [wish, setWish] = useState(savedWish);
   const [form, setForm] = useState(savedPref);
+  const [kw, setKw] = useState([]);          // extra wishes the AI picked out (e.g. "family oriented")
+  const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
   const [raw, setRaw] = useState([]);
@@ -137,19 +140,28 @@ export default function PreferenceMatches({ profile, isMobile, onSaved }) {
 
   const ranked = useMemo(() => {
     if (!hasPref) return [];
-    return raw.map((p) => ({ p, ...scoreProfile(p, savedPref, savedWish) })).filter((r) => r.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 12);
-  }, [raw, savedPref, savedWish, hasPref]);
+    return raw.map((p) => ({ p, ...scoreProfile(p, savedPref, `${savedWish} ${savedKw}`) })).filter((r) => r.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 12);
+  }, [raw, savedPref, savedWish, savedKw, hasPref]);
 
-  const understand = () => {   // read the sentence into the form fields (empty fields only, so typed values stay)
-    const got = parseWish(wish);
-    if (!Object.keys(got).length) { setErr("Could not find details in that sentence. Fill the boxes below."); return; }
-    setErr(""); setForm((f) => ({ ...got, ...Object.fromEntries(Object.entries(f).filter(([, v]) => v !== "" && v !== undefined && v !== null)) }));
+  const understand = async () => {   // AI reads the sentence when the server has one; otherwise the built-in keyword reader does. Typed boxes are never overwritten.
+    if (!wish.trim()) { setErr("Write a few words first."); return; }
+    setReading(true); setErr("");
+    let got = null, words2 = [];
+    try {
+      const r = await apiFetch("/assistant/parse-preference", { method: "POST", body: JSON.stringify({ text: wish }) });
+      if (r.ok) { const d = await r.json(); if (d && d.ai && d.prefs && Object.keys(d.prefs).length) { got = d.prefs; words2 = d.keywords || []; } }
+    } catch (e) { /* use the keyword reader below */ }
+    if (!got) got = parseWish(wish);
+    setReading(false);
+    if (!Object.keys(got).length && !words2.length) { setErr("Could not find details in that sentence. Fill the boxes below."); return; }
+    setKw(words2);
+    setForm((f) => ({ ...got, ...Object.fromEntries(Object.entries(f).filter(([, v]) => v !== "" && v !== undefined && v !== null)) }));
   };
 
   const save = async () => {
     setSaving(true); setErr("");
     try {
-      const body = { custom_fields: { ...(me.custom_fields || {}), pref_description: wish.trim() } };
+      const body = { custom_fields: { ...(me.custom_fields || {}), pref_description: wish.trim(), pref_keywords: kw.length ? kw : ((me.custom_fields && me.custom_fields.pref_keywords) || []) } };
       FIELDS.forEach(([k, , type]) => {
         const v = form[k];
         body[k] = v === undefined || v === "" ? (type === "number" ? null : "") : (type === "number" ? Number(v) : String(v));
@@ -185,7 +197,7 @@ export default function PreferenceMatches({ profile, isMobile, onSaved }) {
           <textarea rows={3} value={wish} onChange={(e) => setWish(e.target.value)} style={{ ...field, resize: "vertical" }}
             placeholder={wantWord === "Bride" ? "Example: 24 to 28 age, degree padichava, Chennai la irukkanum, family-ah paathukkanum" : "Example: 27 to 32 age, engineer, government job, Madurai side, 5'8 height"} />
           <div style={{ display: "flex", gap: 8, margin: "8px 0 12px", flexWrap: "wrap" }}>
-            <button type="button" style={btn(false)} onClick={understand}>&#10024; Fill the boxes from this</button>
+            <button type="button" style={btn(false)} onClick={understand} disabled={reading}>{reading ? "Reading…" : "\u2728 Fill the boxes from this"}</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(3,1fr)", gap: 8 }}>
             {FIELDS.map(([k, label, type]) => (
