@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import supabase from "./supabaseClient";
 import Navbar from "./components/Navigation";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import InstallAppButton from "./components/InstallAppButton";
-import AiChat from "./components/AiChat";
-import ActAsBanner from "./components/ActAsBanner";
-import AgentShell from "./components/AgentShell";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import { apiFetch } from "./utils/api";
 import { applyVgTheme } from "./utils/vgThemes";
@@ -45,8 +42,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Visitors = lazy(() => import("./pages/Visitors"));
 const Boost = lazy(() => import("./pages/Boost"));
 const AdminPlans = lazy(() => import("./pages/AdminPlans"));
-const AgentPanel = lazy(() => import("./pages/AgentPanel"));
-const AdminAgents = lazy(() => import("./pages/AdminAgents"));
+const AdminChatSafety = lazy(() => import("./pages/AdminChatSafety"));
 const AdvancedSearch = lazy(() => import("./pages/AdvancedSearch"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
@@ -126,21 +122,6 @@ function App() {
       authListener?.subscription?.unsubscribe();
     };
   }, []);
-
-  // ============================================
-  // 2b. ROLE — agents / brokers get their own separate control panel (no member pages)
-  // ============================================
-  const [role, setRole] = useState(undefined); // undefined = still checking
-  useEffect(() => {
-    if (!sessionReady) return undefined;
-    if (!currentUserId) { setRole(null); return undefined; }
-    let alive = true;
-    setRole(undefined);
-    supabase.from("users").select("role").eq("id", currentUserId).maybeSingle()
-      .then(({ data }) => { if (alive) setRole((data && data.role) || "user"); })
-      .catch(() => { if (alive) setRole("user"); });
-    return () => { alive = false; };
-  }, [currentUserId, sessionReady]);
 
   // ============================================
   // 3. HEARTBEAT — via apiFetch (JWT)
@@ -230,27 +211,6 @@ function App() {
     };
   }, [currentUserId]);
 
-  if (sessionReady && currentUserId && role === undefined) {
-    return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#FBF9F4", color: "#6B7169", fontFamily: "sans-serif" }}>Loading…</div>;
-  }
-
-  if (role === "agent") {
-    return (
-      <Router>
-        <ScrollToTop />
-        <AgentShell>
-          <Suspense fallback={<div style={{ padding: "100px 16px", textAlign: "center", color: "#6B7169" }}>Loading…</div>}>
-            <Routes>
-              <Route path="/agent" element={<AgentPanel />} />
-              <Route path="/profile/:id" element={<Profile />} />
-              <Route path="*" element={<Navigate to="/agent" replace />} />
-            </Routes>
-          </Suspense>
-        </AgentShell>
-      </Router>
-    );
-  }
-
   return (
     <Router>
       <ScrollToTop />
@@ -281,9 +241,8 @@ function App() {
             <Route path="/photo-requests" element={<ProtectedRoute><PhotoRequests /></ProtectedRoute>} />
             <Route path="/contact-requests" element={<ProtectedRoute><ContactRequests /></ProtectedRoute>} />
             <Route path="/boost" element={<ProtectedRoute><Boost /></ProtectedRoute>} />
-            <Route path="/agent" element={<ProtectedRoute allowedRoles={["agent", "admin"]}><AgentPanel /></ProtectedRoute>} />
-            <Route path="/admin-agents" element={<ProtectedRoute allowedRoles={["admin"]}><AdminAgents /></ProtectedRoute>} />
             <Route path="/admin-plans" element={<ProtectedRoute allowedRoles={["admin"]}><AdminPlans /></ProtectedRoute>} />
+            <Route path="/admin-chat-safety" element={<ProtectedRoute allowedRoles={["admin"]}><AdminChatSafety /></ProtectedRoute>} />
             <Route path="/admin-user-permissions/:userId" element={<ProtectedRoute allowedRoles={["admin"]}><AdminUserPermissions /></ProtectedRoute>} />
             <Route path="/advanced-search" element={<ProtectedRoute><AdvancedSearch /></ProtectedRoute>} />
             <Route path="/subscription" element={<ProtectedRoute><Subscription /></ProtectedRoute>} />
@@ -305,8 +264,6 @@ function App() {
         </div>
         <Footer />
         <InstallAppButton />
-        <AiChat />
-        <ActAsBanner />
         <PWAInstallPrompt />
       </div>
     </Router>
