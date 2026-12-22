@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import supabase from "../supabaseClient";
 import { useCommunities } from "../utils/communities";
@@ -14,6 +14,36 @@ import { toast } from "../utils/toast";
 import { useBrand } from "../utils/brand";
 
 const CACHE_KEY = "vivaha_home_settings_v1";
+// Each Home section fades / slides in once as it scrolls into view (instant when the browser has no IntersectionObserver)
+function Reveal({ children }) {
+  const ref = useRef(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setOn(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setOn(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px 12% 0px", threshold: 0.01 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`hv-rv${on ? " on" : ""}`}>
+      {children}
+    </div>
+  );
+}
+
 const DEFAULT_HERO_IMAGE = "/deltawedds-hero.webp";
 const pickHeroImage = (v) => (!v || /images\.unsplash\.com/i.test(v) ? DEFAULT_HERO_IMAGE : v);
 
@@ -342,8 +372,15 @@ function Home() {
       params.append("age_min", min);
       params.append("age_max", max);
     }
+    if (!heroSearch.age) {
+      // the search page would otherwise cut the list to 21-35
+      params.append("age_min", "18");
+      params.append("age_max", "60");
+    }
     if (heroSearch.location) params.append("location", heroSearch.location.trim());
     if (heroSearch.community) params.append("community", heroSearch.community);
+    // a typed city / community must not be limited to the viewer's own community
+    if (!heroSearch.community) params.append("allCommunities", "true");
     navigate(`/search?${params.toString()}`);
   };
 
@@ -370,7 +407,7 @@ function Home() {
       />
       {orderedSectionIds(settings)
         .filter((id) => isSectionOn(settings, id))
-        .map((id) => <React.Fragment key={id}>{sectionNodes[id] || null}</React.Fragment>)}
+        .map((id) => (sectionNodes[id] ? <Reveal key={id}>{sectionNodes[id]}</Reveal> : null))}
       {isSectionOn(settings, "footer") && (
         <PremiumFooter isLoggedIn={!!currentUser} name={brand.name} settings={settings} communities={communities} />
       )}
