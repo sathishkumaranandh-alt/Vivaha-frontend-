@@ -46,7 +46,7 @@ function Detail({ id }) {
     (async () => {
       try {
         const r = await apiFetch(`/profile/public/profile/${id}`); const d = await r.json().catch(() => ({}));
-        if (on) setState(r.ok ? { profile: d.profile, locked: d.locked || [] } : { error: d.error || "Profile not found" });
+        if (on) setState(r.ok ? { profile: d.profile, locked: d.locked || [] } : { error: `${d.error || "Profile not found"}${d.reason ? ` (${d.reason})` : ""}` });
       } catch (e) { if (on) setState({ error: "Network error" }); }
     })();
     return () => { on = false; };
@@ -95,7 +95,7 @@ export default function PublicBrowse() {
       const q = new URLSearchParams();
       Object.entries(vals).forEach(([k, v]) => { if (v) q.set(k, v); });
       const r = await apiFetch(`/profile/public/search?${q.toString()}`); const d = await r.json().catch(() => ({}));
-      setData(r.ok ? d : { error: d.error || "Could not load profiles" });
+      setData(r.ok ? d : { error: `${d.error || "Could not load profiles"}${d.reason ? ` (${d.reason})` : ""}` });
     } catch (e) { setData({ error: "Network error" }); }
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
