@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef, lazy as reactLazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import supabase from "./supabaseClient";
 import Navbar from "./components/Navigation";
@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import InstallAppButton from "./components/InstallAppButton";
 import AiChat from "./components/AiChat";
+import HelpFab from "./components/HelpFab";
 import ActAsBanner from "./components/ActAsBanner";
 import AgentShell from "./components/AgentShell";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
@@ -19,6 +20,23 @@ import MaintenanceGate from "./components/MaintenanceGate";
 import ScrollToTop from "./components/ScrollToTop";
 
 // ⚡ Speed: each page is downloaded only when it is opened (smaller first load)
+// 🔁 After a new deploy, old tabs ask for chunk files that no longer exist (ChunkLoadError).
+// Retry once, then reload the page ONCE to fetch the fresh build.
+const lazy = (factory) =>
+  reactLazy(() =>
+    factory().catch((err) => {
+      let reloaded = false;
+      try { reloaded = sessionStorage.getItem("chunk-reloaded") === "1"; } catch (e) { /* ignore */ }
+      if (!reloaded) {
+        try { sessionStorage.setItem("chunk-reloaded", "1"); } catch (e) { /* ignore */ }
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw err;
+    })
+  );
+try { window.addEventListener("load", () => setTimeout(() => { try { sessionStorage.removeItem("chunk-reloaded"); } catch (e) { /* ignore */ } }, 5000)); } catch (e) { /* ignore */ }
+
 const SuccessStories = lazy(() => import("./pages/SuccessStories"));
 const AdminSuccessStories = lazy(() => import("./pages/AdminSuccessStories"));
 const Register = lazy(() => import("./pages/Register"));
@@ -26,6 +44,7 @@ const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const Legal = lazy(() => import("./pages/Legal"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ProfileSearch = lazy(() => import("./pages/ProfileSearch"));
+const Help = lazy(() => import("./pages/Help"));
 const Matches = lazy(() => import("./pages/Matches"));
 const Recommendations = lazy(() => import("./pages/Recommendations"));
 const UserSettings = lazy(() => import("./pages/UserSettings"));
@@ -263,6 +282,7 @@ function App() {
           <MaintenanceGate>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/help" element={<Help />} />
             <Route path="/register" element={<Register />} />
             <Route path="/success-stories" element={<SuccessStories />} />
             <Route path="/login" element={<Login />} />
@@ -308,6 +328,7 @@ function App() {
         <Footer />
         <InstallAppButton />
         <AiChat />
+        <HelpFab />
         <ActAsBanner />
         <PWAInstallPrompt />
       </div>
