@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, lazy as reactLazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import supabase from "./supabaseClient";
 import Navbar from "./components/Navigation";
 import Footer from "./components/Footer";
@@ -45,6 +45,7 @@ const Legal = lazy(() => import("./pages/Legal"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ProfileSearch = lazy(() => import("./pages/ProfileSearch"));
 const Help = lazy(() => import("./pages/Help"));
+const PublicBrowse = lazy(() => import("./pages/PublicBrowse"));
 const Matches = lazy(() => import("./pages/Matches"));
 const Recommendations = lazy(() => import("./pages/Recommendations"));
 const UserSettings = lazy(() => import("./pages/UserSettings"));
@@ -77,6 +78,22 @@ const BACKEND_URL =
   process.env.REACT_APP_BACKEND_URL || "https://vivah-2rc8.onrender.com";
 
 const HEARTBEAT_INTERVAL = 60000; // 60 seconds
+
+// 🔍 /search needs a login. Visitors who are not logged in get the blurred /browse preview instead (same filters).
+function SearchGate() {
+  const loc = useLocation();
+  const [who, setWho] = useState("loading");
+  useEffect(() => {
+    let on = true;
+    supabase.auth.getSession()
+      .then(({ data }) => { if (on) setWho(data && data.session ? "in" : "out"); })
+      .catch(() => { if (on) setWho("in"); });
+    return () => { on = false; };
+  }, []);
+  if (who === "loading") return null;
+  if (who === "out") return <Navigate to={`/browse${loc.search}`} replace />;
+  return <ProtectedRoute><ProfileSearch /></ProtectedRoute>;
+}
 
 function App() {
   const brand = useBrand();
@@ -283,6 +300,8 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/help" element={<Help />} />
+            <Route path="/browse" element={<PublicBrowse />} />
+            <Route path="/browse/:id" element={<PublicBrowse />} />
             <Route path="/register" element={<Register />} />
             <Route path="/success-stories" element={<SuccessStories />} />
             <Route path="/login" element={<Login />} />
@@ -292,7 +311,7 @@ function App() {
             <Route path="/refund" element={<Legal doc="refund" />} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/profile/:id" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-            <Route path="/search" element={<ProtectedRoute><ProfileSearch /></ProtectedRoute>} />
+            <Route path="/search" element={<SearchGate />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/matches" element={<ProtectedRoute><Matches /></ProtectedRoute>} />
             <Route path="/recommendations" element={<ProtectedRoute><Recommendations /></ProtectedRoute>} />
